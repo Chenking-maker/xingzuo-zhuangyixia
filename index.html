@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05050a">
+<meta name="description" content="星座 × MBTI × 依恋类型，三层错位的关系实验。5 回合，看你把关系撞成什么样。">
+<title>星座撞一下 · 三层错位实验</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+<div class="aurora"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="vignette"></div>
+<div class="grain"></div>
+
+<div id="app">
+
+  <!-- ============ 开场 ============ -->
+  <section class="screen on" id="s-intro">
+    <div class="center">
+      <div class="hero">
+        <div class="orbit"></div>
+        <div class="orb o1"></div>
+        <div class="orb o2"></div>
+        <div class="flash"></div>
+      </div>
+      <p class="kicker">星 座 × 人 格 关 系 实 验</p>
+      <h1>星座<span class="grad">撞一下</span></h1>
+      <p class="sub">你不是被星座定义的。<br>你是被三层错位撕开的 —— <br>它以为的你是谁、你的话怎么被解码、被逼近时你怎么退。</p>
+      <div class="layer-row">
+        <span>星座</span><span>MBTI</span><span>依恋</span><span>5 回合</span>
+      </div>
+    </div>
+    <button class="btn" type="button" onclick="goto('s-star')">开始撞</button>
+    <p class="footnote">娱乐向性格互动 · 不构成任何心理诊断</p>
+  </section>
+
+  <!-- ============ 第 1 层：星座 ============ -->
+  <section class="screen" id="s-star">
+    <span class="chip"><i></i>第 1 层 · 共 3 层</span>
+
+    <div class="card soft invite-banner" id="inviteBanner" style="display:none" aria-live="polite">
+      <span class="g">↗</span>
+      <span style="min-width:0">
+        <b id="bannerName"></b>
+        <s id="bannerMeta"></s>
+      </span>
+    </div>
+
+    <h2>你是什么星座？</h2>
+    <p class="hint">每张卡下面标了生日范围 —— <b>不知道星座就直接看日期</b>。</p>
+
+    <div class="seg">
+      <button class="sel" type="button" id="tabStar" onclick="setMode('star')">我按星座选</button>
+      <button type="button" id="tabBirth" onclick="setMode('birth')">我只知道生日</button>
+    </div>
+
+    <div id="starPanel">
+      <div class="grid g3" id="starGrid"></div>
+    </div>
+
+    <div id="birthPanel" style="display:none">
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:9px">
+        <div class="sel-wrap"><label class="sr-only" for="monthSel">出生月份</label><select id="monthSel" aria-label="出生月份"></select></div>
+        <div class="sel-wrap"><label class="sr-only" for="daySel">出生日期</label><select id="daySel" aria-label="出生日期"></select></div>
+      </div>
+      <div class="birth-out" id="birthOut"></div>
+    </div>
+
+    <div class="spacer"></div>
+    <button class="btn" id="btnStar" type="button" disabled>下一步</button>
+  </section>
+
+  <!-- ============ 第 2 层：MBTI ============ -->
+  <section class="screen" id="s-mbti">
+    <span class="chip"><i></i>第 2 层 · 共 3 层</span>
+    <h2>你的 MBTI？</h2>
+    <p class="hint">知道自己的类型，可以直接选。还不确定？<b>用 32 道题了解四维倾向</b>，结果由你确认。</p>
+    <div class="grid g4" id="mbtiGrid"></div>
+    <div class="spacer"></div>
+    <p class="hint" id="mbtiSource" role="status"></p>
+    <button class="btn plain" type="button" id="btnMqLink" style="align-self:center">不知道自己的 MBTI？做 32 题自评 →</button>
+    <button class="btn" id="btnMbti" type="button" disabled style="margin-top:6px">下一步</button>
+  </section>
+
+  <!-- ============ 四维倾向自评 ============ -->
+  <section class="screen mq-screen" id="s-mq-intro">
+    <span class="chip"><i></i>认识自己 · 32 题自评</span>
+    <h2>多看几个侧面，<br>再认识自己的倾向。</h2>
+    <p class="hint">每个维度 8 题，从日常情境出发。答案没有好坏，也不需要符合某个理想人设。</p>
+    <div class="mq-guide">
+      <p><b>01 / 回想平常的你</b><span>参考最近半年多数时候的表现，而不是今天的情绪或工作要求。</span></p>
+      <p><b>02 / 允许「看情况」</b><span>每题有五个选项。选择后点下一题，也可以返回修改。</span></p>
+      <p><b>03 / 看倾向，不贴标签</b><span>结果会展示四维得分；接近平分时保留不确定性。</span></p>
+    </div>
+    <p class="hint mq-note">这是参考 MBTI 四维框架编写的原创游戏自评，并非官方 MBTI 量表，尚未进行信效度验证。题量增加不等于准确性得到验证。</p>
+    <div class="spacer"></div>
+    <button class="btn" type="button" id="btnMqStart">开始自评</button>
+    <button class="btn plain" type="button" id="btnMqIntroBack">返回类型选择</button>
+  </section>
+
+  <section class="screen mq-screen" id="s-mq">
+    <div class="mq-top"><span class="chip"><i></i>四维自评 · <span id="mqIdx">1 / 32</span></span><span id="mqCount"></span></div>
+    <progress id="mqProgress" max="32" value="0" aria-label="已完成题数"></progress>
+    <h2 id="mqTitle" tabindex="-1"></h2>
+    <p class="hint" id="mqHint">按平常的自己作答。选好后点下一题。</p>
+    <div id="mqOpts" role="group" aria-labelledby="mqTitle" aria-describedby="mqHint"></div>
+    <div class="spacer"></div>
+    <div class="btn-row mq-nav">
+      <button class="btn ghost sm" id="btnMqPrev" type="button">上一题</button>
+      <button class="btn sm" id="btnMqNext" type="button" disabled>下一题</button>
+    </div>
+    <button class="btn plain" id="btnMqExit" type="button">暂时返回 · 保留本次进度</button>
+    <p class="hint mq-note">逐题答案仅保留在当前页面内存，刷新后清空，不随邀请分享。</p>
+  </section>
+
+  <section class="screen mq-screen" id="s-mq-result">
+    <span class="chip"><i></i>你的四维倾向 · 32 / 32</span>
+    <h2>结果是一份线索。</h2>
+    <div class="mq-summary"><span>本次自评倾向</span><strong id="mqCode"></strong><p id="mqSummary"></p></div>
+    <div id="mqDimensions"></div>
+    <p class="hint mq-note" id="mqResultNote"></p>
+    <div id="mqTieChoices"></div>
+    <details class="mq-method"><summary>得分是怎么计算的？</summary><p>每题按很符合到很不符合记 +2、+1、0、−1、−2 分，依题目方向换算后累计。每维范围 −16 到 +16。条形仅表示本次作答的相对倾向，不是人格占比、准确率或置信度。净分绝对值 ≤ 2 时提示「接近」，这是游戏提示规则，并非经过验证的测量阈值。</p></details>
+    <button class="btn" id="btnMqUse" type="button">确认用于游戏</button>
+    <div class="btn-row mq-nav">
+      <button class="btn ghost sm" id="btnMqReview" type="button">检查答案</button>
+      <button class="btn ghost sm" id="btnMqRetry" type="button">重新作答</button>
+    </div>
+    <button class="btn plain" id="btnMqResultBack" type="button">返回 · 自己选类型</button>
+  </section>
+
+  <!-- ============ 第 3 层：依恋 ============ -->
+  <section class="screen" id="s-quiz">
+    <span class="chip"><i></i>第 3 层 · 共 3 层 · <span id="quizIdx">1 / 5</span></span>
+    <h2 id="quizTitle"></h2>
+    <p class="hint">这一层没人看得见，包括你自己。</p>
+    <div id="quizOpts"></div>
+    <div class="spacer"></div>
+  </section>
+
+  <!-- ============ 人格卡 ============ -->
+  <section class="screen" id="s-card">
+    <div class="center">
+      <span class="chip"><i></i>你 的 三 层</span>
+      <div class="card pcard">
+        <p class="title-badge">你 的 人 设</p>
+        <h2 class="title-main" id="cTitle"></h2>
+        <p class="title-sub" id="cSub"></p>
+        <div class="pdiv"></div>
+        <div class="prow"><span class="pk">星座<s>它以为你是谁</s></span><span class="pv" id="cStar">—</span></div>
+        <div class="prow"><span class="pk">MBTI<s>你的话怎么被解码</s></span><span class="pv" id="cMbti">—</span></div>
+        <div class="prow"><span class="pk">依恋<s>被逼近时你怎么退</s></span><span class="pv hi" id="cAtt">—</span></div>
+        <p class="pnote" id="cNote" style="font-size:12px;color:#9d9db6;line-height:1.8;margin:14px 0 0"></p>
+      </div>
+      <div class="field" style="margin-top:16px">
+        <label class="field-label" for="nameInput">称呼 <span id="nameHint">可选，分享时显示</span></label>
+        <input id="nameInput" type="text" maxlength="8" autocomplete="nickname" enterkeyhint="done" aria-describedby="nameHint" placeholder="例如：小满">
+      </div>
+    </div>
+    <button class="btn" id="btnGo" type="button">去撞一个</button>
+    <p class="footnote">全程在你手机本地计算，不上传</p>
+  </section>
+
+  <!-- ============ 主循环 ============ -->
+  <section class="screen" id="s-play">
+    <div class="hud">
+      <div class="hud-top">
+        <span class="round" id="roundLabel">回合 1 / 5</span>
+        <span class="scene" id="sceneLabel"></span>
+      </div>
+      <div class="dots" id="dots"></div>
+    </div>
+
+    <div class="card npc">
+      <div class="npc-glyph" id="npcGlyph">✦</div>
+      <div class="npc-main">
+        <div class="npc-name" id="npcName"></div>
+        <div class="tags" id="npcTags"></div>
+      </div>
+    </div>
+
+    <div class="tw">
+      <div class="tl">
+        <span>关系温度<s>安全区 35 – 70，两端都会崩</s></span>
+        <b id="tempNum" class="safe">50</b>
+      </div>
+      <canvas id="spark"></canvas>
+      <div class="g-bar" id="tempProgress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-label="关系温度">
+        <div class="g-safe"></div>
+        <div class="g-fill safe" id="gFill" style="width:50%"></div>
+        <div class="g-mark" id="gMark" style="left:50%"></div>
+      </div>
+      <div class="g-scale"><span>0 冷</span><span>35</span><span>70</span><span>100 烫</span></div>
+    </div>
+
+    <div class="acts" id="acts"></div>
+    <p class="goal" id="goalTip">别按你想的选 —— 按 <b>它会怎么读</b>来选。</p>
+    <div id="reactSlot"></div>
+  </section>
+
+  <!-- ============ 单局结算 ============ -->
+  <section class="screen" id="s-result">
+    <div class="res-hero">
+      <span class="chip" style="margin-bottom:0"><i></i>碰 撞 结 果</span>
+      <div class="stars-big" id="resStars"></div>
+      <h2 class="res-title" id="resTitle"></h2>
+      <p class="res-kicker" id="resKicker"></p>
+    </div>
+
+    <p class="res-body" id="resBody"></p>
+
+    <div class="stat">
+      <div><s>停在安全区</s><b id="resSafe">0/5</b></div>
+      <div><s>最终温度</s><b id="resTemp">50</b></div>
+      <div><s>最对的一步</s><b id="resBest" style="font-size:15px">—</b></div>
+    </div>
+
+    <div class="atlas-prog">
+      <div class="bar"><i id="atlasBar" style="width:0%"></i></div>
+      <span id="atlasTxt">12 个对手已撞 0 个</span>
+    </div>
+
+    <div class="spacer"></div>
+
+    <button class="btn" id="btnShare" type="button">晒我的三层 · 拉好友来撞</button>
+    <div class="btn-row" style="margin-top:9px">
+      <button class="btn ghost sm" id="btnGo2" type="button">再撞一个</button>
+      <button class="btn ghost sm" id="btnAtlas" type="button">对手图鉴</button>
+    </div>
+    <button class="btn plain" type="button" id="btnRestart" style="align-self:center;margin-top:2px">换个人设</button>
+    <p class="footnote">仅供娱乐 · 不构成心理诊断或建议</p>
+  </section>
+
+  <!-- ============ 双人结果 ============ -->
+  <section class="screen" id="s-duo">
+    <div class="res-hero" style="margin-top:6px">
+      <span class="chip" style="margin-bottom:8px"><i></i>双 人 碰 撞</span>
+      <div class="duo-ring" id="duoRing">
+        <div class="inner">
+          <div class="num" id="duoScore">62</div>
+          <span class="unit">契 合 度</span>
+        </div>
+      </div>
+      <h2 class="res-title" id="duoTier"></h2>
+      <div class="duo-pair" id="duoPair"></div>
+    </div>
+
+    <div class="duo-list" id="duoLines"></div>
+
+    <div class="spacer"></div>
+
+    <button class="btn" id="btnDuoShare" type="button">生成双人海报 · 发给 TA</button>
+    <div class="btn-row" style="margin-top:9px">
+      <button class="btn ghost sm" id="btnDuoPoster" type="button">只看海报</button>
+      <button class="btn ghost sm" id="btnDuoAgain" type="button">重撞一次</button>
+    </div>
+    <p class="footnote">换一个动作顺序，结果可能完全不同</p>
+  </section>
+
+  <!-- ============ 邀请页 ============ -->
+  <section class="screen" id="s-invite">
+    <div class="center">
+      <span class="chip"><i></i>有 人 邀 请 你</span>
+      <div class="card pcard" style="margin-top:4px">
+        <p class="title-badge">T A 的 三 层</p>
+        <h2 class="title-main" id="invTitle"></h2>
+        <div class="tags" id="invTags" style="margin:12px 0 16px"></div>
+        <div class="pdiv" style="margin-top:0"></div>
+        <p class="title-sub" id="invName" style="font-size:14px;color:#f4f4f8;font-weight:600"></p>
+        <p class="title-sub" style="margin-top:8px">接下来你只需要知道自己的三层，然后和 TA 撞 5 个回合。<br>结束时你会拿到一张双人契合报告。</p>
+      </div>
+    </div>
+    <button class="btn" id="btnInvGo" type="button">先说说我是谁</button>
+    <p class="footnote">你的回答只在本地计算，不会上传给 TA</p>
+  </section>
+
+  <!-- ============ 对手图鉴 ============ -->
+  <section class="screen" id="s-atlas">
+    <span class="chip"><i></i>对 手 图 鉴</span>
+    <h2>12 个可撞的人</h2>
+    <p class="hint">每撞一个就点亮一个 —— <b>它们的雷区各不相同</b>，同一套动作对它们效果完全不同。</p>
+    <div class="atlas-grid" id="atlasGrid"></div>
+    <div class="atlas-prog" style="margin-bottom:6px">
+      <div class="bar"><i id="atlasBar2" style="width:0%"></i></div>
+      <span id="atlasPct">0 / 12　0%</span>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn ghost" id="btnAtlasBack" type="button">返回</button>
+  </section>
+
+</div>
+
+<!-- ============ 海报预览 ============ -->
+<div class="overlay" id="posterModal" role="dialog" aria-modal="true" aria-labelledby="posterModalTitle" aria-hidden="true">
+  <h2 id="posterModalTitle" class="sr-only">分享海报预览</h2>
+  <div class="poster-frame"><img id="posterImg" alt="星座撞一下 海报"></div>
+  <p class="poster-tip">微信里长按图片即可保存 / 转发<br>电脑上右键另存</p>
+  <div class="poster-acts">
+    <a class="btn sm" id="btnPosterSave" download="星座撞一下.png" href="#" style="text-decoration:none;text-align:center;line-height:1.2">保存图片</a>
+    <button class="btn ghost sm" id="btnPosterClose" type="button">关闭</button>
+  </div>
+</div>
+
+<!-- ============ 分享面板 ============ -->
+<div class="sheet-backdrop" id="sheetBackdrop" aria-hidden="true"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-hidden="true">
+  <div class="grab" aria-hidden="true"></div>
+  <h3 id="sheetTitle">选 一 种 方 式</h3>
+  <div id="sheetBody"></div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/data.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/poster.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
