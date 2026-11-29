@@ -28,6 +28,18 @@ function goto(id){
   const el = $(id);
   if(!el) return;
   el.classList.add('on');
+  document.body.dataset.screen = id;
+  const step = ['s-play','s-card'].includes(id) ? 2 : ['s-result','s-duo','s-atlas'].includes(id) ? 3 : 1;
+  document.querySelectorAll('.journey li').forEach(item => {
+    const n = Number(item.dataset.step);
+    item.classList.toggle('current', n === step);
+    item.classList.toggle('complete', n < step);
+    if(n === step) item.setAttribute('aria-current', 'step'); else item.removeAttribute('aria-current');
+  });
+  $('railTitle').innerHTML = step === 1 ? '先认识你，<br>再遇见不同的 TA。' : step === 2 ? '同一句话，<br>可能有两种回声。' : '每次碰撞，<br>都多懂彼此一点。';
+  $('railDescription').textContent = step === 1 ? '三个侧面，拼出一个不一样的你。' : step === 2 ? '观察对方的回应，找到刚刚好的距离。' : '结果是游戏里的一个切面，关系还有更多可能。';
+  $('railProfile').textContent = [S.me.star, S.me.mbti, S.me.att && ATT[S.me.att].n].filter(Boolean).join(' / ') || '等待认识你';
+  document.querySelector('.help-menu').open = false;
   el.scrollTop = 0;
   try{ el.scrollTo(0, 0); }catch(e){}
 }

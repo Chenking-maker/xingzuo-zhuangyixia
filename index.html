@@ -9,32 +9,49 @@
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/game.css">
 </head>
-<body>
+<body data-screen="s-intro">
+<a class="skip-link" href="#app">跳到游戏内容</a>
+<header class="site-header">
+  <a class="brand" href="./" aria-label="星座撞一下首页"><span class="brand-mark" aria-hidden="true">✳</span><span>星座撞一下<small>PERSONALITY COLLISION LAB</small></span></a>
+  <div class="header-right"><span class="edition">一场关于「我们」的关系实验</span><details class="help-menu"><summary>玩法说明 <span aria-hidden="true">＋</span></summary><div><b>不必猜对，试着读懂。</b><p>选择星座和人格倾向，完成依恋问答，获得你的三层角色。</p><p>在 5 个情境中选择动作，让关系温度尽量停在 35–70。结束后查看报告，或邀请朋友来撞一下。</p><small>自评与配对仅用于游戏，不是心理诊断，也不预测真实关系。</small></div></details></div>
+</header>
+<aside class="desktop-rail" aria-label="实验进度">
+  <p class="rail-eyebrow">YOUR COLLISION JOURNEY</p>
+  <h2 id="railTitle">先认识你，<br>再遇见不同的 TA。</h2>
+  <p class="rail-description" id="railDescription">三个侧面，拼出一个不一样的你。</p>
+  <ol class="journey"><li data-step="1"><span>01</span><div><b>建立你的三层</b><small>星座 · 人格 · 依恋</small></div></li><li data-step="2"><span>02</span><div><b>碰撞五个瞬间</b><small>选择动作，观察回应</small></div></li><li data-step="3"><span>03</span><div><b>发现关系的错位</b><small>收下报告，邀请好友</small></div></li></ol>
+  <div class="rail-profile"><span>你的实验档案</span><p id="railProfile">等待认识你</p><i></i><small>不必符合某种人设。<br>每一次选择，都可以不一样。</small></div>
+  <p class="rail-note">答案在当前浏览器计算。<br>分享邀请会包含你确认的人格标签与称呼。</p>
+</aside>
 
 <canvas id="stars"></canvas>
 <div class="aurora"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
 <div class="vignette"></div>
 <div class="grain"></div>
 
-<div id="app">
+<main id="app" tabindex="-1">
 
   <!-- ============ 开场 ============ -->
   <section class="screen on" id="s-intro">
-    <div class="center">
-      <div class="hero">
+    <div class="center intro-composition">
+      <div class="hero" aria-hidden="true">
+        <div class="orbital-ring ring-two"></div><div class="orbital-ring ring-three"></div>
+        <span class="orbit-label label-one">靠近一点？</span><span class="orbit-label label-two">给我一点空间。</span>
+        <span class="orbit-caption">TWO WORLDS. ONE COLLISION.</span>
         <div class="orbit"></div>
         <div class="orb o1"></div>
         <div class="orb o2"></div>
         <div class="flash"></div>
       </div>
-      <p class="kicker">星 座 × 人 格 关 系 实 验</p>
-      <h1>星座<span class="grad">撞一下</span></h1>
-      <p class="sub">你不是被星座定义的。<br>你是被三层错位撕开的 —— <br>它以为的你是谁、你的话怎么被解码、被逼近时你怎么退。</p>
+      <p class="kicker"><span class="live-dot"></span>星座 × MBTI × 依恋 · 关系实验室</p>
+      <h1>有些人，<br>要<span class="grad">撞一下</span><br>才读得懂。</h1>
+      <p class="sub">你的靠近，TA 却读成了压力？<br>带着你的三层人格，走进五个关系瞬间。<br>看看这次，你们会擦出火花，还是刚好错过。</p>
       <div class="layer-row">
         <span>星座</span><span>MBTI</span><span>依恋</span><span>5 回合</span>
       </div>
     </div>
-    <button class="btn" type="button" onclick="goto('s-star')">开始撞</button>
+    <div class="intro-action"><button class="btn" type="button" onclick="goto('s-star')">开启我的碰撞 <span aria-hidden="true">↗</span></button><span>无需注册 · 随时开始</span></div>
+    <div class="intro-features"><article><span>01 / PERSONALITY</span><h3>不止一个标签</h3><p>星座、人格与依恋，组成你的三层角色。</p></article><article><span>02 / CHOICES</span><h3>每一步都有回声</h3><p>五种动作，五个情境，观察关系的温度。</p></article><article><span>03 / CONNECTION</span><h3>和朋友再撞一次</h3><p>生成专属报告，看看你们如何读懂彼此。</p></article></div>
     <p class="footnote">娱乐向性格互动 · 不构成任何心理诊断</p>
   </section>
 
@@ -162,7 +179,7 @@
       </div>
     </div>
     <button class="btn" id="btnGo" type="button">去撞一个</button>
-    <p class="footnote">全程在你手机本地计算，不上传</p>
+    <p class="footnote">答案在当前浏览器计算，不上传逐题回答</p>
   </section>
 
   <!-- ============ 主循环 ============ -->
@@ -292,7 +309,7 @@
     <button class="btn ghost" id="btnAtlasBack" type="button">返回</button>
   </section>
 
-</div>
+</main>
 
 <!-- ============ 海报预览 ============ -->
 <div class="overlay" id="posterModal" role="dialog" aria-modal="true" aria-labelledby="posterModalTitle" aria-hidden="true">
