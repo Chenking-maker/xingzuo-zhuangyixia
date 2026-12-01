@@ -4,66 +4,38 @@
    ========================================================== */
 
 /* ---------- 星空 ---------- */
+/* 只绘制一次，靠 CSS 对整层做缓慢的透明度呼吸。
+   之前是整屏 canvas 每帧 clear + 重画上百颗星，在 2K/4K 屏上是非常稳定的一笔持续开销；
+   静态星空观感几乎一样，却把空闲绘制成本降到接近 0。 */
 (function starfield(){
   const c = document.getElementById('stars');
   if(!c) return;
   const x = c.getContext('2d');
-  let dots = [], w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let w = 0, h = 0;
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
   function build(){
     w = c.clientWidth || innerWidth;
     h = c.clientHeight || innerHeight;
-    c.width = w * dpr; c.height = h * dpr;
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
     x.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const count = Math.round(Math.min(150, (w * h) / 5200));
-    dots = [];
-    for(let i = 0; i < count; i++){
-      dots.push({
-        px: Math.random() * w,
-        py: Math.random() * h,
-        r: Math.random() * 1.25 + 0.25,
-        a: Math.random() * 0.42 + 0.1,
-        sp: Math.random() * 0.9 + 0.25,
-        ph: Math.random() * Math.PI * 2
-      });
-    }
-  }
-
-  let t = 0, raf = null, paused = false;
-  function frame(){
-    if(paused) return;
-    t += 0.016;
+    const count = Math.round(Math.min(110, (w * h) / 9000));
     x.clearRect(0, 0, w, h);
-    for(let i = 0; i < dots.length; i++){
-      const d = dots[i];
-      const a = d.a * (0.6 + 0.4 * Math.sin(t * d.sp + d.ph));
+    x.fillStyle = '#fff';
+    for(let i = 0; i < count; i++){
+      x.globalAlpha = Math.random() * 0.4 + 0.1;
       x.beginPath();
-      x.arc(d.px, d.py, d.r, 0, 6.2832);
-      x.fillStyle = 'rgba(255,255,255,' + a.toFixed(3) + ')';
+      x.arc(Math.random() * w, Math.random() * h, Math.random() * 1.2 + 0.3, 0, 6.2832);
       x.fill();
     }
-    raf = requestAnimationFrame(frame);
+    x.globalAlpha = 1;
   }
 
-  const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
   build();
-  if(reduce){ // 静态绘制一次
-    for(const d of dots){
-      x.beginPath(); x.arc(d.px, d.py, d.r, 0, 6.2832);
-      x.fillStyle = 'rgba(255,255,255,' + d.a.toFixed(3) + ')'; x.fill();
-    }
-  } else {
-    frame();
-  }
-
   let timer = null;
   addEventListener('resize', () => {
     clearTimeout(timer);
-    timer = setTimeout(() => { build(); if(reduce) return; }, 160);
-  });
-  document.addEventListener('visibilitychange', () => {
-    paused = document.hidden;
-    if(!paused && !reduce && !raf) frame();
+    timer = setTimeout(build, 180);
   });
 })();
 

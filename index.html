@@ -24,10 +24,10 @@
   <p class="rail-note">答案在当前浏览器计算。<br>分享邀请会包含你确认的人格标签与称呼。</p>
 </aside>
 
-<canvas id="stars"></canvas>
-<div class="aurora"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
-<div class="vignette"></div>
-<div class="grain"></div>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div class="aurora" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
 
 <main id="app" tabindex="-1">
 
@@ -51,6 +51,7 @@
       </div>
     </div>
     <div class="intro-action"><button class="btn" type="button" onclick="goto('s-star')">开启我的碰撞 <span aria-hidden="true">↗</span></button><span>无需注册 · 随时开始</span></div>
+    <a class="love-lab-entry" href="love-lab.html">恋爱实验室 · AI 聊天、心情分析与回复预演</a>
     <div class="intro-features"><article><span>01 / PERSONALITY</span><h3>不止一个标签</h3><p>星座、人格与依恋，组成你的三层角色。</p></article><article><span>02 / CHOICES</span><h3>每一步都有回声</h3><p>五种动作，五个情境，观察关系的温度。</p></article><article><span>03 / CONNECTION</span><h3>和朋友再撞一次</h3><p>生成专属报告，看看你们如何读懂彼此。</p></article></div>
     <p class="footnote">娱乐向性格互动 · 不构成任何心理诊断</p>
   </section>
