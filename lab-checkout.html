@@ -231,11 +231,11 @@ footer .note{max-width:54em;color:#5a5a72;margin:0}
       <section class="panel">
         <h2>订单内容</h2>
         <div class="item">
-          <div class="item-mark">72H</div>
+          <div class="item-mark" id="itemMark">72H</div>
           <div class="item-body">
-            <h3>72 小时实验包</h3>
-            <p>一次购买对应一个实验，到期后记录不可访问。</p>
-            <ul class="chips">
+            <h3 id="itemName">72 小时畅聊体验包</h3>
+            <p id="itemDesc">建一份实验，三种模式都能用，72 小时后自动失效。</p>
+            <ul class="chips" id="itemChips">
               <li>最多 3 个连续日历日记录</li>
               <li>模拟对话练习</li>
               <li>情绪信号分析</li>
@@ -244,7 +244,7 @@ footer .note{max-width:54em;color:#5a5a72;margin:0}
             </ul>
           </div>
           <div>
-            <div class="item-price">¥19.9</div>
+            <div class="item-price" id="itemPrice">¥7.99</div>
             <div class="item-qty">数量 1</div>
           </div>
         </div>
@@ -270,8 +270,8 @@ footer .note{max-width:54em;color:#5a5a72;margin:0}
         <h2>购买须知</h2>
         <ul class="terms">
           <li>本商品为虚拟服务，付款成功后即时生效，不支持七天无理由退款；如遇支付成功但未到账，可凭订单号联系我们处理。</li>
-          <li>一次购买对应一个实验，实验有效期 72 小时，从创建时开始计算，不因继续对话而延长。</li>
-          <li>不订阅、不自动续费、不静默扣款。到期后需再次购买才能创建新实验。</li>
+          <li id="termPeriod">周期卡在有效期内可反复创建实验；每份实验的记录仍从创建起保留 72 小时。</li>
+          <li id="termRenew">不订阅、不自动续费、不静默扣款。有效期到后需再次购买。</li>
           <li>实验到期后，你导入的聊天记录与对话内容不可访问，并会由定时任务清除。</li>
           <li>上传他人对话内容前，请确认已获得对方同意，或已去除可识别身份的信息。</li>
         </ul>
@@ -281,18 +281,18 @@ footer .note{max-width:54em;color:#5a5a72;margin:0}
 
     <aside class="summary">
       <h2>金额明细</h2>
-      <div class="sum-row"><span>商品金额</span><b>¥19.90</b></div>
+      <div class="sum-row"><span>商品金额</span><b id="sumPrice">¥7.99</b></div>
       <div class="sum-row"><span>数量</span><b>× 1</b></div>
       <div class="sum-row"><span>优惠</span><b class="free">− ¥0.00</b></div>
       <div class="sum-div"></div>
       <div class="sum-total">
         <span>应付金额</span>
-        <b><i>¥</i>19.90</b>
+        <b><i>¥</i><span id="payTotal">7.99</span></b>
       </div>
-      <button class="btn-pay" id="payBtn" type="button">立即支付 ¥19.90</button>
+      <button class="btn-pay" id="payBtn" type="button">立即支付 ¥7.99</button>
       <p class="pay-foot">
-        内测阶段不实际扣款，点击后可免费使用 ·
-        <a href="lab.html#price">查看定价说明</a>
+        支付宝收款通道正在审核，通过后本页可直接付款 ·
+        <a href="lab.html#price">查看完整价目</a>
       </p>
       <div class="secure">
         <svg width="12" height="14" viewBox="0 0 12 14" fill="none" aria-hidden="true">
@@ -326,59 +326,22 @@ footer .note{max-width:54em;color:#5a5a72;margin:0}
 
 <div class="modal" id="payModal" role="dialog" aria-modal="true" aria-labelledby="payModalTitle">
   <div class="modal-card">
-    <h3 id="payModalTitle">支付通道正在接入</h3>
+    <h3 id="payModalTitle">收款通道正在审核</h3>
     <p>
-      收款通道还在审核中，这一笔<strong>不会产生扣款</strong>。
+      支付宝商户资质还在审核，这一笔<strong>不会产生扣款</strong>。
       审核通过后，这个按钮会直接跳转到支付宝收银台完成付款。
     </p>
     <p>
-      内测阶段你可以<strong>直接免费使用</strong>，不需要在这里付款。
+      现在可以先到<strong>体验版</strong>试用功能，正式开通支付后按这里的价目购买即可。
     </p>
     <div class="modal-actions">
-      <a class="m-btn m-primary" href="https://love-lab-84336.app.workbuddy.host/?sharecode=DK76XQTPRG" target="_blank" rel="noopener">免费使用</a>
+      <a class="m-btn m-primary" href="https://love-lab-84336.app.workbuddy.host/?sharecode=DK76XQTPRG" target="_blank" rel="noopener">去体验版</a>
       <button class="m-btn m-ghost" id="modalClose" type="button">留在本页</button>
     </div>
   </div>
 </div>
 
-<script>
-(function(){
-  'use strict';
-
-  function pad(n){ return n < 10 ? '0' + n : '' + n; }
-
-  // 订单号与下单时间按当前时间生成，避免截图里出现一个明显过期的时间
-  var now = new Date();
-  var datePart = '' + now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate());
-  var rand = String(Math.floor(Math.random() * 900000) + 100000);
-  document.getElementById('orderNo').textContent = 'LL' + datePart + rand;
-  document.getElementById('orderTime').textContent =
-    now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) +
-    ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
-
-  var modal = document.getElementById('payModal');
-  var payBtn = document.getElementById('payBtn');
-  var closeBtn = document.getElementById('modalClose');
-  var lastFocus = null;
-
-  function openModal(){
-    lastFocus = document.activeElement;
-    modal.setAttribute('open', '');
-    closeBtn.focus();
-  }
-  function closeModal(){
-    modal.removeAttribute('open');
-    if(lastFocus && lastFocus.focus) lastFocus.focus();
-  }
-
-  payBtn.addEventListener('click', openModal);
-  closeBtn.addEventListener('click', closeModal);
-  modal.addEventListener('click', function(e){ if(e.target === modal) closeModal(); });
-  document.addEventListener('keydown', function(e){
-    if(e.key === 'Escape' && modal.hasAttribute('open')) closeModal();
-  });
-})();
-</script>
+<script src="js/checkout.js" defer></script>
 
 </body>
 </html>

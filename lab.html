@@ -41,10 +41,12 @@
     "url": "https://github.com/Chenking-maker"
   },
   "offers": {
-    "@type": "Offer",
-    "price": "0",
+    "@type": "AggregateOffer",
+    "lowPrice": "2",
+    "highPrice": "199",
     "priceCurrency": "CNY",
-    "description": "内测期间免费。正式定价为 19.9 元 / 72 小时，按实验一次性购买，不自动续费。"
+    "offerCount": "11",
+    "description": "周期卡 19 元起（周卡），年卡 199 元；72 小时体验包 7.99 元，关系复盘报告 5.99 元，对话评分 2 元。按周期购买，不自动续费。"
   }
 }
 </script>
@@ -83,7 +85,7 @@
       "name": "需要自己准备 AI 的 API Key 吗？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "不需要。当前版本使用平台提供的模型通道，直接登录就能用。"
+        "text": "两种都可以。内置 AI 套餐由平台提供模型通道，不用自备 Key；自设 API 套餐价格更低，但要填自己的 DeepSeek Key。"
       }
     },
     {
@@ -91,7 +93,7 @@
       "name": "现在收费吗？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "内测阶段免费。后续会提供按时长购买的套餐，具体价格会在页面上标明。"
+        "text": "按周期收费：内置 AI 年卡 199 元、季卡 129 元、月卡 59 元、周卡 19 元；自设 API 年卡 99 元、季卡 49 元、月卡 19.9 元、周卡 9.9 元。也可以只买 72 小时体验包 7.99 元。不自动续费。"
       }
     }
   ]
@@ -274,6 +276,28 @@ details p{margin:0 0 22px;color:var(--muted);font-size:14.2px;line-height:1.85;m
 .price-link:hover{color:var(--ink);border-color:rgba(255,255,255,.4)}
 .price-foot{margin:16px 0 0;font-size:12px;color:var(--faint);line-height:1.75}
 
+/* 价目表：三组，按行排列，移动端自动折叠为两行 */
+.p-group{margin-top:30px}
+.p-group h3{font-size:15.5px;margin:0;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.p-group h3 span{font-size:12.5px;font-weight:400;color:var(--faint)}
+.p-rows{--p-grid:150px 150px minmax(0,1fr) auto;margin-top:12px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:rgba(255,255,255,.015)}
+.p-row{display:grid;grid-template-columns:var(--p-grid);gap:14px;align-items:center;padding:15px 20px;border-top:1px solid var(--line);grid-template-areas:"name money meta buy"}
+.p-row:first-child{border-top:0}
+.p-row.is-hot{background:rgba(199,188,255,.055)}
+.p-name{grid-area:name;font-size:14.5px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.p-name em{font-size:10.5px;font-style:normal;color:var(--a2);border:1px solid rgba(55,226,200,.32);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.p-money{grid-area:money;font-size:19px;font-weight:680;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.p-money s{font-size:12.5px;color:var(--faint);font-weight:400;margin-right:9px;text-decoration-thickness:1px}
+.p-meta{grid-area:meta;font-size:12.5px;color:var(--muted);line-height:1.65}
+.p-buy{grid-area:buy;justify-self:end;display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:7px 16px;border-radius:9px;border:1px solid rgba(199,188,255,.34);background:rgba(199,188,255,.09);color:var(--ink);font-size:13px;font-weight:600;text-decoration:none;transition:background .18s,border-color .18s;white-space:nowrap}
+.p-buy:hover{background:rgba(199,188,255,.18);border-color:rgba(199,188,255,.6)}
+.p-note{margin:18px 0 0;font-size:12px;color:var(--faint);line-height:1.8}
+@media(max-width:820px){
+  .p-row{--p-grid:minmax(0,1fr) auto;grid-template-areas:"name buy" "money money" "meta meta";gap:6px 12px;padding:15px 16px}
+  .p-money{font-size:20px}
+  .p-buy{justify-self:end}
+}
+
 /* final cta */.final{padding:80px 0;border-top:1px solid var(--line);text-align:center}
 .final h2{margin-bottom:16px}
 .final p{color:var(--muted);margin:0 0 34px;font-size:15px}
@@ -333,7 +357,7 @@ footer a:hover{color:var(--muted)}
       </a>
       <a class="btn btn-ghost" href="#what">先看它做什么</a>
     </div>
-    <p class="micro">内测阶段免费 · 用 WorkBuddy 账号登录 · 记录 72 小时后自动删除</p>
+    <p class="micro">周卡 ¥19 起 · 不自动续费 · 记录 72 小时后自动删除</p>
   </div>
 
   <section id="what">
@@ -425,28 +449,95 @@ footer a:hover{color:var(--muted)}
   <section id="price">
     <div class="s-head">
       <p class="s-label">价格</p>
-      <h2>买一次，用一个实验</h2>
-      <p>不订阅、不自动续费。一次购买对应一个实验，到期即止。</p>
+      <h2>按周期买，不自动续费</h2>
+      <p>内置 AI 由平台提供额度，自设 API 用你自己的 Key 更便宜。按次加购只对一份实验生效。</p>
     </div>
-    <div class="price-card">
-      <div class="price-main">
-        <h3>72 小时实验包</h3>
-        <p>创建一个实验，可导入最多 3 个连续日历日的聊天记录，三种模式都能用。实验从创建起 72 小时后自动失效，到期后数据不可访问。</p>
-        <ul class="price-includes">
-          <li>最多 3 天记录</li>
-          <li>模拟对话 / 情绪分析 / 回复预演</li>
-          <li>72 小时后自动删除</li>
-          <li>不自动续费</li>
-        </ul>
-      </div>
-      <div class="price-side">
-        <div class="price-num"><s>¥19.9</s><span>¥0</span><small>/ 内测</small></div>
-        <span class="price-state">内测免费</span>
-        <br>
-        <a class="price-link" href="lab-checkout.html">前往付款页 →</a>
+
+    <div class="p-group">
+      <h3>内置 AI<span>不用自备 Key，直接用平台通道</span></h3>
+      <div class="p-rows">
+        <div class="p-row is-hot">
+          <span class="p-name">年卡<em>最划算</em></span>
+          <span class="p-money"><s>¥299</s>¥199</span>
+          <span class="p-meta">365 天 · 10000 次对话 · 约 ¥0.55/天</span>
+          <a class="p-buy" href="lab-checkout.html?plan=ai_year">购买年卡</a>
+        </div>
+        <div class="p-row">
+          <span class="p-name">季卡</span>
+          <span class="p-money"><s>¥199</s>¥129</span>
+          <span class="p-meta">90 天 · 3000 次对话 · 约 ¥1.43/天</span>
+          <a class="p-buy" href="lab-checkout.html?plan=ai_quarter">购买季卡</a>
+        </div>
+        <div class="p-row">
+          <span class="p-name">月卡</span>
+          <span class="p-money"><s>¥99</s>¥59</span>
+          <span class="p-meta">30 天 · 1200 次对话 · 约 ¥1.97/天</span>
+          <a class="p-buy" href="lab-checkout.html?plan=ai_month">购买月卡</a>
+        </div>
+        <div class="p-row">
+          <span class="p-name">周卡</span>
+          <span class="p-money"><s>¥29</s>¥19</span>
+          <span class="p-meta">7 天 · 300 次对话 · 约 ¥2.71/天</span>
+          <a class="p-buy" href="lab-checkout.html?plan=ai_week">购买周卡</a>
+        </div>
       </div>
     </div>
-    <p class="price-foot">正式定价为 ¥19.9 / 72 小时。内测期间不收取任何费用；开始收费前会在本页提前公告，不会静默扣款。</p>
+
+    <div class="p-group">
+      <h3>自设 API<span>填自己的 DeepSeek Key，价格更低</span></h3>
+      <div class="p-rows">
+        <div class="p-row is-hot">
+          <span class="p-name">年卡<em>最划算</em></span>
+          <span class="p-money"><s>¥199</s>¥99</span>
+          <span class="p-meta">365 天 · 10000 次对话 · 约 ¥0.27/天</span>
+          <a class="p-buy" href="lab-checkout.html?plan=key_year">购买年卡</a>
+        </div>
+        <div class="p-row">
+          <span class="p-name">季卡</span>
+          <span class="p-money"><s>¥99</s>¥49</span>
+          <span class="p-meta">90 天 · 3000 次对话 · 约 ¥0.54/天</span>
+          <a class="p-buy" href="lab-checkout.html?plan=key_quarter">购买季卡</a>
+        </div>
+        <div class="p-row">
+          <span class="p-name">月卡</span>
+          <span class="p-money"><s>¥99</s>¥19.9</span>
+          <span class="p-meta">30 天 · 1200 次对话 · 约 ¥0.66/天</span>
+          <a class="p-buy" href="lab-checkout.html?plan=key_month">购买月卡</a>
+        </div>
+        <div class="p-row">
+          <span class="p-name">周卡</span>
+          <span class="p-money"><s>¥19</s>¥9.9</span>
+          <span class="p-meta">7 天 · 300 次对话 · 约 ¥1.41/天</span>
+          <a class="p-buy" href="lab-checkout.html?plan=key_week">购买周卡</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-group">
+      <h3>按次加购<span>只对一份实验生效，不占对话次数</span></h3>
+      <div class="p-rows">
+        <div class="p-row">
+          <span class="p-name">72 小时畅聊体验包</span>
+          <span class="p-money">¥7.99</span>
+          <span class="p-meta">建 1 份实验 · 最多 3 个连续日历日的记录 · 三种模式都能用 · 72 小时后自动失效</span>
+          <a class="p-buy" href="lab-checkout.html?plan=trial72">购买</a>
+        </div>
+        <div class="p-row">
+          <span class="p-name">关系复盘报告</span>
+          <span class="p-money">¥5.99</span>
+          <span class="p-meta">聊完生成总结与建议：哪些话有效、哪些可能被误解、下一步怎么做</span>
+          <a class="p-buy" href="lab-checkout.html?plan=addon_summary">购买</a>
+        </div>
+        <div class="p-row">
+          <span class="p-name">对话评分</span>
+          <span class="p-money">¥2</span>
+          <span class="p-meta">看这轮对话的表达质量分与逐项依据（评的是表达，不是对方的好感）</span>
+          <a class="p-buy" href="lab-checkout.html?plan=addon_score">购买</a>
+        </div>
+      </div>
+    </div>
+
+    <p class="p-note">周期卡在有效期内可反复创建实验；每份实验的记录仍从创建起固定保留 72 小时，到期即不可访问。加购绑定单份实验，同一份不会重复扣。购买后不自动续费。</p>
   </section>
 
   <section id="privacy">
@@ -493,11 +584,11 @@ footer a:hover{color:var(--muted)}
       </details>
       <details>
         <summary>需要自己买 AI 的 API 吗？</summary>
-        <p>不需要。当前版本走平台提供的模型通道，登录就能用。早期设计过「自带 API 密钥」的方案，现在内测版不要求。</p>
+        <p>两种都支持。买内置 AI 套餐就不用管 Key，平台给额度；买自设 API 套餐要在「模型连接」里填自己的 DeepSeek Key，价格便宜一半左右。</p>
       </details>
       <details>
         <summary>现在收费吗？以后怎么收？</summary>
-        <p>内测阶段免费。后续计划是按使用时长卖套餐，价格会在页面上明示，不会自动续费。</p>
+        <p>周期卡在有效期内可以反复创建实验；每份实验的记录仍从创建起保留 72 小时。加购项（复盘报告、对话评分）只对单份实验生效。全部价格在本页公示，不自动续费。</p>
       </details>
       <details>
         <summary>星座和 MBTI 是真的有依据吗？</summary>
@@ -512,7 +603,7 @@ footer a:hover{color:var(--muted)}
 
   <div class="final">
     <h2>先练一遍，再开口</h2>
-    <p>内测免费，登录即可使用。</p>
+    <p>周卡 ¥19 起，支付宝付款，不自动续费。</p>
     <a class="btn btn-primary" href="https://love-lab-84336.app.workbuddy.host/?sharecode=DK76XQTPRG" target="_blank" rel="noopener">
       进入恋爱实验室 <span>→</span>
     </a>

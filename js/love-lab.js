@@ -1,16 +1,26 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const state = { config: null, user: null, csrf: '', entitlements: [], sessions: [], session: null, mode: 'chat', busy: false, parsed: null, controller: null, generation: 0 };
+  const state = { config: null, user: null, csrf: '', entitlements: [], sessions: [], session: null, addons: [], report: null, mode: 'chat', busy: false, parsed: null, controller: null, generation: 0 };
   const modes = {
     chat: { title: '试着开始一段对话', description: '参考设定与已导入记录生成 AI 角色。它不是对方本人，也无法知道对方真实想法。', label: '想对 AI 角色说的话', placeholder: '例如：今晚想一起散步，你有空吗？', action: '发送', exampleTitle: 'AI 角色的可能回应', example: '示例输入：今晚想一起散步，你有空吗？\n示例回应：我今天有点累，想早一点休息。周末再一起走走，可以吗？\n\n这是虚构的 AI 对话示例，不是对方会如何回答的预测。' },
     analyze: { title: '把依据和猜测分开看', description: '结合原句，查看可能的情绪线索、不同解释与信息缺口。分析不等于读心，也不提供准确率。', label: '想了解的片段或问题', placeholder: '例如：对方说“今天想早点休息”，可能有哪些解释？', action: '分析', exampleTitle: '同一句话，可以有多种解释', example: '示例原句：“今天想早点休息。”\n可见依据：对方明确提到休息，没有直接表达对关系的评价。\n可能解释：身体疲惫；希望独处；暂时没有精力继续聊天。\n不确定性：缺少当日经历、语气和前后文，无法判断具体原因。\n可以询问：“听起来今天有点累，想让我陪你聊聊，还是明天再说？”' },
     rehearse: { title: '给回复多留一种选择', description: '输入准备发送的话，预演不同表达的可能感受。建议由你决定是否使用，AI 不会代你发送。', label: '准备发出的回复与沟通目标', placeholder: '例如：我想表达想念，但不希望让对方感到压力。原话是…', action: '预演', exampleTitle: '表达关心，也留出空间', example: '示例草稿：“怎么又不回我？”\n温和版本：“我有点想你。你忙完有空时，我们再聊一会儿？”\n直接版本：“我会在等回复时不安，想和你商量一个彼此舒服的聊天节奏。”\n可能感受：较少指责，更清楚地表达需要。但对方如何理解仍取决于情境，无法保证结果。' }
   };
   const previewPlans = [
-    { id: 'byok72', name: '自带 Key 使用权益', priceFen: 690, durationHours: 72, maxCalls: 100, source: 'byok' },
-    { id: 'platform72', name: '平台 API 包', priceFen: 1990, durationHours: 72, maxCalls: 60, source: 'platform' }
+    { id: 'ai_year', name: '内置 AI 年卡', group: 'platform', source: 'platform', period: 'year', priceFen: 19900, originalFen: 29900, durationHours: 8760, maxCalls: 10000 },
+    { id: 'ai_quarter', name: '内置 AI 季卡', group: 'platform', source: 'platform', period: 'quarter', priceFen: 12900, originalFen: 19900, durationHours: 2190, maxCalls: 3000 },
+    { id: 'ai_month', name: '内置 AI 月卡', group: 'platform', source: 'platform', period: 'month', priceFen: 5900, originalFen: 9900, durationHours: 720, maxCalls: 1200 },
+    { id: 'ai_week', name: '内置 AI 周卡', group: 'platform', source: 'platform', period: 'week', priceFen: 1900, originalFen: 2900, durationHours: 168, maxCalls: 300 },
+    { id: 'key_year', name: '自设 API 年卡', group: 'byok', source: 'byok', period: 'year', priceFen: 9900, originalFen: 19900, durationHours: 8760, maxCalls: 10000 },
+    { id: 'key_quarter', name: '自设 API 季卡', group: 'byok', source: 'byok', period: 'quarter', priceFen: 4900, originalFen: 9900, durationHours: 2190, maxCalls: 3000 },
+    { id: 'key_month', name: '自设 API 月卡', group: 'byok', source: 'byok', period: 'month', priceFen: 1990, originalFen: 9900, durationHours: 720, maxCalls: 1200 },
+    { id: 'key_week', name: '自设 API 周卡', group: 'byok', source: 'byok', period: 'week', priceFen: 990, originalFen: 1900, durationHours: 168, maxCalls: 300 },
+    { id: 'trial72', name: '72 小时畅聊体验包', group: 'platform', source: 'platform', kind: 'trial', priceFen: 799, durationHours: 72, maxCalls: 200 },
+    { id: 'addon_summary', name: '关系复盘报告', group: 'addon', source: 'none', kind: 'addon', addon: 'summary', priceFen: 599 },
+    { id: 'addon_score', name: '本轮对话评分', group: 'addon', source: 'none', kind: 'addon', addon: 'score', priceFen: 200 }
   ];
+  const previewGroups = [{ id: 'platform', label: '内置 AI' }, { id: 'byok', label: '自设 API' }, { id: 'addon', label: '按次加购' }];
   const timestamp = value => typeof value === 'number' ? value : Date.parse(value);
   const dateTime = value => Number.isFinite(timestamp(value)) ? new Date(timestamp(value)).toLocaleString('zh-CN', { hour12: false }) : '服务器未提供有效时间';
   const money = value => Number.isFinite(Number(value)) ? `¥${(Number(value) / 100).toFixed(2)}` : '金额待确认';
@@ -99,7 +109,7 @@
     $('startDate').value = ''; $('endDate').value = ''; $('importPreview').hidden = true;
   }
   function clearSessionView() {
-    state.generation += 1; state.session = null; clearKey(); clearImport();
+    state.generation += 1; state.session = null; state.addons = []; clearKey(); clearImport();
     $('profileForm').reset(); $('message').value = ''; $('model').value = '';
     $('messages').replaceChildren(); $('example').hidden = true; $('emptyState').hidden = false;
     $('retention').hidden = true; $('expiresAt').textContent = ''; $('countdown').textContent = ''; $('importCount').textContent = '尚未导入'; $('sessionList').value = '';
@@ -137,9 +147,9 @@
       throw failure;
     } finally { renderPlans(); }
   }
-  function renderSession(session) {
+  function renderSession(session, addons) {
     if (!session || !session.id || !Number.isFinite(timestamp(session.expiresAt))) throw new Error('实验数据缺少有效标识或到期时间，请刷新后重试。');
-    clearSessionView(); state.session = session;
+    clearSessionView(); state.session = session; state.addons = Array.isArray(addons) ? addons : [];
     for (const person of ['me', 'partner']) {
       $(person + 'Nickname').value = session[person]?.nickname || '';
       $(person + 'Star').value = session[person]?.star || '';
@@ -149,8 +159,77 @@
     $('adult').checked = true; $('profileConsent').checked = true; $('sessionList').value = session.id;
     $('retention').hidden = false; $('expiresAt').textContent = `到期时间：${dateTime(session.expiresAt)}`;
     $('importCount').textContent = session.importCount ? `已导入 ${session.importCount} 次` : '尚未导入';
-    renderMessages(); tick(); updateControls();
+    renderMessages(); renderAddonPanel(); tick(); updateControls();
   }
+  // 加购面板：未解锁先购买，已解锁则生成并展示结果。
+  const addonPlans = { score: 'addon_score', summary: 'addon_summary' };
+  const addonNames = { score: '对话评分', summary: '关系复盘报告' };
+  function renderAddonPanel() {
+    $('addonPanel').hidden = !state.session;
+    if (!state.session) { $('addonResult').hidden = true; $('addonResult').replaceChildren(); return; }
+    const unlocked = key => (state.addons || []).includes(key);
+    $('scoreButton').textContent = unlocked('score') ? (state.session.score ? '查看评分' : '生成评分') : '对话评分 · ¥2';
+    $('summaryButton').textContent = unlocked('summary') ? (state.session.summary ? '查看复盘' : '生成复盘') : '关系复盘报告 · ¥5.99';
+    $('addonResult').replaceChildren();
+    let rendered = false;
+    const { score, summary } = state.session;
+    if (score && Number.isInteger(score.score)) {
+      rendered = true;
+      const head = node('div'); head.append(node('span', String(score.score), 'addon-score'), node('small', ` / 100 · ${score.label || ''}`));
+      $('addonResult').append(head);
+      (score.dimensions || []).forEach(item => {
+        const row = node('div', undefined, 'addon-dim');
+        row.append(node('b', `${item.name}${Number.isInteger(item.score) ? ` ${item.score}` : ''}`), node('span', item.basis || ''));
+        $('addonResult').append(row);
+      });
+      if (score.strengths?.length) $('addonResult').append(node('h4', '做得好的地方'), node('p', score.strengths.join('；')));
+      if (score.risks?.length) $('addonResult').append(node('h4', '可能被误解的地方'), node('p', score.risks.join('；')));
+      if (score.nextStep) $('addonResult').append(node('h4', '下一步'), node('p', score.nextStep));
+      if (score.caveat) $('addonResult').append(node('p', score.caveat, 'help'));
+    }
+    if (summary && typeof summary.text === 'string') {
+      rendered = true;
+      $('addonResult').append(node('h4', '关系复盘报告'));
+      summary.text.split(/\n{2,}/).filter(Boolean).forEach(part => $('addonResult').append(node('p', part)));
+    }
+    $('addonResult').hidden = !rendered;
+  }
+  async function openAddon(kind) {
+    if (!state.session) throw new Error('先创建或选中一份实验。');
+    const unlocked = (state.addons || []).includes(kind);
+    if (unlocked && state.session[kind]) { renderAddonPanel(); $('addonResult').scrollIntoView({ block: 'nearest' }); return; }
+    if (!unlocked) {
+      const plan = (state.config?.plans || previewPlans).find(item => item.id === addonPlans[kind]);
+      if (!plan) throw new Error('价目表与服务端不一致，请刷新页面后重试。');
+      await buyPlan(plan);
+      return;
+    }
+    const body = { regenerate: !!state.session[kind] };
+    if (state.session.source === 'byok') {
+      const model = $('model').value.trim(), apiKey = $('apiKey').value.trim();
+      if (!model || !apiKey) throw new Error('自设 API 需要先在「模型连接」里填写模型名称和 Key。');
+      body.model = model; body.apiKey = apiKey;
+    }
+    notice(`正在生成${addonNames[kind]}，通常需要十几秒。`);
+    try {
+      const data = await api(`/sessions/${encodeURIComponent(state.session.id)}/${kind}`, { method: 'POST', body });
+      state.session[kind] = data[kind];
+      notice(`${addonNames[kind]}已生成。它只是对这段练习对话的复盘，不代表对方真实想法。`);
+    } finally { delete body.apiKey; clearKey(); }
+    renderAddonPanel();
+  }
+  $('scoreButton').addEventListener('click', () => run(() => openAddon('score')));
+  $('summaryButton').addEventListener('click', () => run(() => openAddon('summary')));
+  // 首页价目表也能直接下单，不必先打开套餐弹窗。
+  document.querySelectorAll('.pricing .buy').forEach(button => {
+    button.addEventListener('click', () => run(async () => {
+      if (!state.user) { $('accountDialog').showModal(); notice('先登录，再回到价目表购买。'); return; }
+      const plan = (state.config?.plans || previewPlans).find(item => item.id === button.dataset.plan);
+      if (!plan) throw new Error('价目表与服务端不一致，请刷新页面后重试。');
+      if (plan.kind === 'addon' && !state.session) throw new Error('加购要先创建或选中一份实验，在左侧「这份实验的加购」里购买。');
+      await buyPlan(plan);
+    }));
+  });
   function renderMessages() {
     $('messages').replaceChildren();
     const messages = (state.session?.messages || []).filter(message => (message.mode || 'chat') === state.mode);
@@ -230,26 +309,57 @@
   }
   function canBuy(planId) {
     const plan = state.config?.plans.find(item => item.id === planId);
-    return !!state.user && !!state.config?.paymentReady && !!plan && ['byok72', 'platform72'].includes(plan.id) && Number.isInteger(plan.priceFen) && plan.priceFen > 0 && plan.durationHours === 72 && (plan.source !== 'platform' || !!state.config.platformReady);
+    if (!state.user || !state.config?.paymentReady || !plan) return false;
+    if (!Number.isInteger(plan.priceFen) || plan.priceFen <= 0) return false;
+    // 加购项绑定当前实验，且同一份实验只能解锁一次。
+    if (plan.kind === 'addon') return !!state.session?.id && !(state.addons || []).includes(plan.addon);
+    return plan.source !== 'platform' || !!state.config.platformReady || state.config.paymentMode === 'sandbox';
+  }
+  function planMeta(plan) {
+    if (plan.kind === 'addon') return plan.addon === 'summary' ? '对当前这一份实验生效 · 不占对话次数' : '对当前这一份实验生效 · 不占对话次数';
+    const days = Math.round(plan.durationHours / 24);
+    return `${days} 天 · ${plan.maxCalls} 次对话`;
   }
   function renderPlans() {
-    $('paymentNotice').textContent = !state.config ? '离线方案预览：以下为建议方案，当前不可购买。' : !state.config.paymentReady ? '付款暂未开放：个人支付宝待入驻配置，当前不可付款。' : state.config.paymentMode === 'sandbox' ? '支付宝沙箱测试：这是测试支付环境，不是真实收款。' : '支付宝支付已配置。付款前请核对下方套餐。';
+    $('paymentNotice').textContent = !state.config ? '离线方案预览：以下为价目表，当前不可购买。' : !state.config.paymentReady ? '付款暂未开放：支付宝尚未配置，当前不可付款。' : state.config.paymentMode === 'sandbox' ? '支付宝沙箱测试：这是测试支付环境，不是真实收款。' : '支付宝支付已配置。付款前请核对下方套餐。';
     $('plans').replaceChildren();
-    (state.config?.plans || previewPlans).forEach(plan => {
-      const card = node('article', undefined, 'plan'); card.append(node('h3', plan.name), node('p', money(plan.priceFen), 'price'), node('p', `${plan.durationHours} 小时 / ${plan.maxCalls} 次`, 'help'));
-      card.append(node('p', plan.source === 'byok' ? '含本站使用权益；模型费用由你向 DeepSeek 另行支付。' : '含平台模型调用额度，无需自带 Key。', 'help'));
-      const button = node('button', !state.config ? '方案预览 · 不可购买' : plan.source === 'platform' && !state.config.platformReady ? '平台 API 待配置' : state.config.paymentReady ? '核对并购买' : '付款暂未开放');
-      button.type = 'button'; button.dataset.buy = plan.id; button.disabled = !canBuy(plan.id) || state.busy;
-      button.addEventListener('click', () => run(() => buyPlan(plan))); card.append(button); $('plans').append(card);
+    const plans = state.config?.plans || previewPlans;
+    const groups = state.config?.planGroups || previewGroups;
+    groups.forEach(group => {
+      const items = plans.filter(item => (item.group || 'platform') === group.id);
+      if (!items.length) return;
+      $('plans').append(node('h3', group.label, 'plan-group'));
+      const grid = node('div', undefined, 'plan-grid');
+      items.forEach(plan => {
+        const card = node('article', undefined, 'plan');
+        const title = node('h4', plan.name); card.append(title);
+        const priceLine = node('p', money(plan.priceFen), 'price');
+        if (plan.originalFen) { const was = node('s', money(plan.originalFen)); priceLine.prepend(was); }
+        card.append(priceLine, node('p', planMeta(plan), 'help'));
+        card.append(node('p', plan.kind === 'addon'
+          ? (plan.addon === 'summary' ? '基于这段对话写复盘：有效表达、可能被误解的地方、下一步建议。' : '看这轮对话的表达质量分和逐项依据，评的是表达，不是对方的好感。')
+          : plan.source === 'byok' ? '含本站使用权益；模型费用由你向 DeepSeek 另行支付。' : '含平台模型调用额度，无需自带 Key。', 'help'));
+        const label = !state.config ? '方案预览 · 不可购买'
+          : plan.kind === 'addon' ? (!state.session ? '先选中实验' : canBuy(plan.id) ? '购买加购' : '已解锁')
+          : plan.source === 'platform' && !state.config.platformReady && state.config.paymentMode !== 'sandbox' ? '平台 API 待配置'
+          : state.config.paymentReady ? '核对并购买' : '付款暂未开放';
+        const button = node('button', label);
+        button.type = 'button'; button.dataset.buy = plan.id; button.disabled = !canBuy(plan.id) || state.busy;
+        button.addEventListener('click', () => run(() => buyPlan(plan))); card.append(button); grid.append(card);
+      });
+      $('plans').append(grid);
     });
     renderEntitlements();
   }
   async function buyPlan(plan) {
-    if (!canBuy(plan.id)) throw new Error('当前无法购买此套餐，请检查登录、支付配置与平台状态。');
-    const confirmed = window.confirm(`${state.config.paymentMode === 'sandbox' ? '【沙箱测试，非真实收款】\n' : ''}确认购买「${plan.name}」？\n金额 ${money(plan.priceFen)}，${plan.maxCalls} 次成功请求。\n72 小时从付款成功开始；记录 72 小时从创建开始。权益到期不可继续调用，不自动续费。${plan.source === 'byok' ? '\n模型费用由你自行支付。' : ''}`);
+    if (!canBuy(plan.id)) throw new Error(plan.kind === 'addon' ? '加购需要先选中一份未到期的实验，且同一份实验不能重复购买。' : '当前无法购买此套餐，请检查登录、支付配置与平台状态。');
+    const scope = plan.kind === 'addon'
+      ? '只对当前这一份实验生效，不占对话次数。'
+      : `${Math.round(plan.durationHours / 24)} 天有效，${plan.maxCalls} 次成功请求；实验记录仍从创建起保留 72 小时。`;
+    const confirmed = window.confirm(`${state.config.paymentMode === 'sandbox' ? '【沙箱测试，非真实收款】\n' : ''}确认购买「${plan.name}」？\n金额 ${money(plan.priceFen)}。\n${scope}\n不自动续费，权益到期不可继续调用。${plan.source === 'byok' ? '\n模型费用由你自行支付。' : ''}`);
     if (!confirmed) return;
     $('checkout').hidden = true; $('checkoutLink').removeAttribute('href');
-    const data = await api('/orders', { method: 'POST', body: { planId: plan.id } });
+    const data = await api('/orders', { method: 'POST', body: plan.kind === 'addon' ? { planId: plan.id, sessionId: state.session.id } : { planId: plan.id } });
     if (!data.order?.id) throw new Error('服务没有返回有效订单，请刷新订单查看，勿重复下单。');
     if (data.order.amountFen !== plan.priceFen) throw new Error('服务器订单金额与确认金额不一致，已阻止付款。请刷新套餐和订单后核对。');
     let url;
@@ -257,6 +367,7 @@
     const allowed = ['openapi.alipay.com', 'openapi-sandbox.dl.alipaydev.com'];
     if (url.protocol !== 'https:' || !allowed.includes(url.hostname) || url.username || url.password || (url.port && url.port !== '443')) throw new Error('支付地址不属于允许的支付宝官方 HTTPS 网关，已阻止跳转。请联系网站运营者。');
     if ((state.config.paymentMode === 'sandbox') !== (url.hostname === 'openapi-sandbox.dl.alipaydev.com')) throw new Error('支付地址与当前正式/沙箱环境不一致，已阻止跳转。');
+    if (!$('plansDialog').open) { renderPlans(); $('plansDialog').showModal(); }
     $('checkoutSummary').textContent = `订单 ${data.order.id}，金额 ${money(data.order.amountFen)}。${state.config.paymentMode === 'sandbox' ? '当前为沙箱测试。' : ''}`;
     $('checkoutLink').href = url.href; $('checkout').hidden = false;
     await loadOrders();
@@ -308,7 +419,7 @@
   $('reconnect').addEventListener('click', () => run(connect));
   $('refreshSessions').addEventListener('click', () => run(async () => {
     await refreshMe(); await loadSessions();
-    if (state.session) { const data = await api(`/sessions/${encodeURIComponent(state.session.id)}`); renderSession(data.session); }
+    if (state.session) { const data = await api(`/sessions/${encodeURIComponent(state.session.id)}`); renderSession(data.session, data.addons); }
     notice('已刷新服务器记录与权益。');
   }));
   $('refreshOrders').addEventListener('click', () => run(async () => { await refreshMe(); await loadOrders(); renderPlans(); }));
@@ -317,7 +428,7 @@
   $('sessionList').addEventListener('change', () => {
     const id = $('sessionList').value;
     if (!id) { clearSessionView(); updateControls(); return; }
-    run(async () => { const data = await api(`/sessions/${encodeURIComponent(id)}`); renderSession(data.session); });
+    run(async () => { const data = await api(`/sessions/${encodeURIComponent(id)}`); renderSession(data.session, data.addons); });
   });
   $('profileForm').addEventListener('submit', event => {
     event.preventDefault(); run(async () => {
