@@ -313,7 +313,7 @@
     if (!Number.isInteger(plan.priceFen) || plan.priceFen <= 0) return false;
     // 加购项绑定当前实验，且同一份实验只能解锁一次。
     if (plan.kind === 'addon') return !!state.session?.id && !(state.addons || []).includes(plan.addon);
-    return plan.source !== 'platform' || !!state.config.platformReady || state.config.paymentMode === 'sandbox';
+    return plan.source !== 'platform' || !!state.config.platformReady || state.config.sandboxDemo === true;
   }
   function planMeta(plan) {
     if (plan.kind === 'addon') return plan.addon === 'summary' ? '对当前这一份实验生效 · 不占对话次数' : '对当前这一份实验生效 · 不占对话次数';
@@ -341,7 +341,7 @@
           : plan.source === 'byok' ? '含本站使用权益；模型费用由你向 DeepSeek 另行支付。' : '含平台模型调用额度，无需自带 Key。', 'help'));
         const label = !state.config ? '方案预览 · 不可购买'
           : plan.kind === 'addon' ? (!state.session ? '先选中实验' : canBuy(plan.id) ? '购买加购' : '已解锁')
-          : plan.source === 'platform' && !state.config.platformReady && state.config.paymentMode !== 'sandbox' ? '平台 API 待配置'
+          : plan.source === 'platform' && !state.config.platformReady && state.config.sandboxDemo !== true ? '平台通道待配置'
           : state.config.paymentReady ? '核对并购买' : '付款暂未开放';
         const button = node('button', label);
         button.type = 'button'; button.dataset.buy = plan.id; button.disabled = !canBuy(plan.id) || state.busy;
