@@ -54,18 +54,16 @@ body{
    在 Windows / 高分辨率屏上会明显拖慢首屏与滚动。 */
 .aurora{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;contain:layout paint;
   transition:opacity .6s}
-.blob{position:absolute;border-radius:50%;contain:paint}
-.b1{width:62vw;height:62vw;left:-24vw;top:-18vw;opacity:.34;
-  background:radial-gradient(circle,var(--a1) 0%,transparent 62%);
-  background:radial-gradient(circle,color-mix(in srgb,var(--a1) 58%,transparent) 0%,color-mix(in srgb,var(--a1) 24%,transparent) 36%,transparent 68%);
+/* will-change 只加在这 3 个纯渐变层上：位移交给合成层，不再逐帧重画渐变 */
+.blob{position:absolute;border-radius:50%;contain:paint;will-change:transform}
+.b1{width:62vw;height:62vw;left:-24vw;top:-18vw;opacity:.42;
+  background:radial-gradient(circle,color-mix(in srgb,var(--a1) 62%,transparent) 0%,color-mix(in srgb,var(--a1) 26%,transparent) 38%,transparent 70%);
   animation:drift1 26s ease-in-out infinite}
-.b2{width:54vw;height:54vw;right:-22vw;bottom:-16vw;opacity:.28;
-  background:radial-gradient(circle,var(--a2) 0%,transparent 62%);
-  background:radial-gradient(circle,color-mix(in srgb,var(--a2) 54%,transparent) 0%,color-mix(in srgb,var(--a2) 22%,transparent) 36%,transparent 68%);
+.b2{width:54vw;height:54vw;right:-22vw;bottom:-16vw;opacity:.34;
+  background:radial-gradient(circle,color-mix(in srgb,var(--a2) 58%,transparent) 0%,color-mix(in srgb,var(--a2) 24%,transparent) 38%,transparent 70%);
   animation:drift2 30s ease-in-out infinite}
-.b3{width:38vw;height:38vw;left:32vw;bottom:-10vw;opacity:.16;
-  background:radial-gradient(circle,var(--a3) 0%,transparent 62%);
-  background:radial-gradient(circle,color-mix(in srgb,var(--a3) 50%,transparent) 0%,color-mix(in srgb,var(--a3) 18%,transparent) 36%,transparent 68%);
+.b3{width:38vw;height:38vw;left:32vw;bottom:-10vw;opacity:.20;
+  background:radial-gradient(circle,color-mix(in srgb,var(--a3) 54%,transparent) 0%,color-mix(in srgb,var(--a3) 20%,transparent) 38%,transparent 70%);
   animation:drift1 34s ease-in-out infinite reverse}
 @keyframes drift1{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(4vw,3vh,0) scale(1.1)}}
 @keyframes drift2{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-4vw,-3vh,0) scale(1.08)}}
