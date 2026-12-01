@@ -1,7 +1,8 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const state = { config: null, user: null, csrf: '', entitlements: [], sessions: [], session: null, addons: [], report: null, mode: 'chat', busy: false, parsed: null, controller: null, generation: 0 };
+  const state = { config: null, user: null, csrf: '', entitlements: [], sessions: [], session: null, addons: [], report: null, mode: 'chat', busy: false, parsed: null, controller: null, generation: 0, paidCount: 0 };
+  let watcher = null;
   const modes = {
     chat: { title: '试着开始一段对话', description: '参考设定与已导入记录生成 AI 角色。它不是对方本人，也无法知道对方真实想法。', label: '想对 AI 角色说的话', placeholder: '例如：今晚想一起散步，你有空吗？', action: '发送', exampleTitle: 'AI 角色的可能回应', example: '示例输入：今晚想一起散步，你有空吗？\n示例回应：我今天有点累，想早一点休息。周末再一起走走，可以吗？\n\n这是虚构的 AI 对话示例，不是对方会如何回答的预测。' },
     analyze: { title: '把依据和猜测分开看', description: '结合原句，查看可能的情绪线索、不同解释与信息缺口。分析不等于读心，也不提供准确率。', label: '想了解的片段或问题', placeholder: '例如：对方说“今天想早点休息”，可能有哪些解释？', action: '分析', exampleTitle: '同一句话，可以有多种解释', example: '示例原句：“今天想早点休息。”\n可见依据：对方明确提到休息，没有直接表达对关系的评价。\n可能解释：身体疲惫；希望独处；暂时没有精力继续聊天。\n不确定性：缺少当日经历、语气和前后文，无法判断具体原因。\n可以询问：“听起来今天有点累，想让我陪你聊聊，还是明天再说？”' },
@@ -124,6 +125,8 @@
     const data = await api('/auth/me');
     state.user = data.user || null; state.csrf = data.csrfToken || ''; state.entitlements = Array.isArray(data.entitlements) ? data.entitlements : [];
     if (!state.user) { clearAccount(); state.csrf = data.csrfToken || ''; }
+    // 服务端在返回前会主动向支付宝对账；这里把「刚补上的订单」明确告诉用户，避免以为没到账。
+    if (Array.isArray(data.settled) && data.settled.length) notice(`已确认 ${data.settled.length} 笔付款，权益已开通。`);
     renderEntitlements(); updateControls();
   }
   async function loadSessions() {
@@ -371,22 +374,60 @@
     $('checkoutSummary').textContent = `订单 ${data.order.id}，金额 ${money(data.order.amountFen)}。${state.config.paymentMode === 'sandbox' ? '当前为沙箱测试。' : ''}`;
     $('checkoutLink').href = url.href; $('checkout').hidden = false;
     await loadOrders();
+    // 支付标签页打开后就开始对账轮询：用户付完切回来，权益已经是最新的。
+    watchPayment();
   }
   async function loadOrders() {
     if (!state.user) return;
     const data = await api('/orders'); $('orders').replaceChildren();
     const orders = Array.isArray(data.orders) ? data.orders : [];
+    state.paidCount = orders.filter(order => order.status === 'paid').length;
     if (!orders.length) $('orders').append(node('p', '暂无订单。', 'help'));
+    if (orders.some(order => order.status === 'pending')) watchPayment();
     orders.forEach(order => {
       const item = node('article'); const status = order.status === 'paid' ? '已支付（服务器确认）' : `未开通，订单状态：${order.status || '未知'}`;
       item.append(node('p', `${order.id} / ${money(order.amountFen)}`), node('p', status));
-      const check = node('button', '核验此订单'); check.type = 'button'; check.dataset.order = order.id;
+      if (order.status !== 'pending') { $('orders').append(item); return; }
+      const check = node('button', '我已付款，立即核对'); check.type = 'button'; check.dataset.order = order.id;
       check.addEventListener('click', () => run(async () => {
-        const data = await api(`/orders/${encodeURIComponent(order.id)}`);
-        notice(data.order?.status === 'paid' ? '服务器确认订单已支付，正在刷新权益。' : `服务器尚未确认已支付：${data.order?.status || '未知状态'}。未授予本地权益。`);
-        await refreshMe(); await loadOrders();
+        const result = await api(`/orders/${encodeURIComponent(order.id)}/verify`, { method: 'POST', body: {} });
+        notice(result.order?.status === 'paid' ? '支付宝已确认收款，权益已开通。' : `还没有查到付款成功：${verifyText(result.verify, result.order?.status)}`);
+        await refreshMe(); await loadOrders(); renderPlans();
       })); item.append(check); $('orders').append(item);
     });
+  }
+  // 支付宝同步回跳可能打不开（云托管门禁），所以由页面主动向服务端确认，直到权益入账为止。
+  function watchPayment() {
+    if (watcher || !state.user) return;
+    let rounds = 0; const baseline = state.paidCount || 0;
+    watcher = setInterval(async () => {
+      rounds += 1;
+      if (rounds > 50 || !state.user) { stopWatch(); return; }
+      try {
+        await refreshMe(); await loadOrders();
+        if ((state.paidCount || 0) > baseline) { stopWatch(); notice('已确认到账，权益已开通，可以开始新实验了。'); renderPlans(); }
+      } catch { /* 网络抖动不打断，下一轮继续。 */ }
+    }, 6000);
+    $('plansDialog').addEventListener('close', stopWatch, { once: true });
+  }
+  function stopWatch() { if (watcher) { clearInterval(watcher); watcher = null; } }
+  function verifyText(code, status) {
+    if (status === 'paid') return '已完成';
+    const map = {
+      not_configured: '支付通道未配置，暂时无法自动核对，请联系运营者。',
+      no_response: '支付宝没有返回结果，请稍后再试。',
+      query_failed: '查询支付宝失败，请稍后再试。',
+      sign_error: '支付通道的密钥配置有误（响应验签不通过），已阻止入账，请联系运营者修复支付宝公钥。',
+      order_mismatch: '支付宝返回的订单号与本地订单不一致，已拒绝入账。',
+      amount_mismatch: '支付宝返回的金额与订单金额不一致，已拒绝入账。',
+      trade_no_invalid: '支付宝返回的交易号格式异常，已拒绝入账。',
+      trade_WAIT_BUYER_PAY: '支付宝那边显示「等待付款」，请先完成付款。',
+      trade_TRADE_CLOSED: '这笔交易已关闭（超时或已取消），请重新下单。'
+    };
+    if (map[code]) return map[code];
+    if (String(code || '').startsWith('gateway_ACQ.TRADE_NOT_EXIST')) return '支付宝查不到这笔交易，可能还没有真正付款。';
+    if (String(code || '').startsWith('gateway_')) return `支付宝返回异常（${String(code).slice(8)}），请稍后再试。`;
+    return '服务端尚未确认收款。付款结果以支付宝返回的订单状态为准。';
   }
   const stars = ['白羊座', '金牛座', '双子座', '巨蟹座', '狮子座', '处女座', '天秤座', '天蝎座', '射手座', '摩羯座', '水瓶座', '双鱼座'];
   const mbtis = ['未知', 'INTJ', 'INTP', 'ENTJ', 'ENTP', 'INFJ', 'INFP', 'ENFJ', 'ENFP', 'ISTJ', 'ISFJ', 'ESTJ', 'ESFJ', 'ISTP', 'ISFP', 'ESTP', 'ESFP'];
