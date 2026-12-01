@@ -2,94 +2,28 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#171422">
-  <meta name="description" content="星座撞一下恋爱实验室：参考经授权的聊天，进行 AI 对话模拟、心情分析与回复预演。">
-  <meta name="referrer" content="same-origin">
-  <title>星座撞一下 / 恋爱实验室</title>
-  <link rel="stylesheet" href="css/love-lab.css">
-  <script src="js/love-lab.js" defer></script>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>恋爱实验室 · 前往</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23b8a5ff'/%3E%3C/svg%3E">
+  <script>
+    var TARGET = 'https://love-lab-84336.app.workbuddy.host/?sharecode=DK76XQTPRG';
+    location.replace(TARGET);
+  </script>
+  <style>
+    :root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+    body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#100e19;color:#f2eff9;padding:24px}
+    .box{max-width:420px;text-align:center;line-height:1.8}
+    h1{font-size:20px;margin:0 0 12px}
+    p{color:#b7aec9;font-size:14px;margin:0 0 20px}
+    a{display:inline-flex;min-height:44px;align-items:center;padding:10px 20px;border-radius:10px;background:#b8a5ff;color:#23163f;text-decoration:none;font-weight:650}
+  </style>
 </head>
 <body>
-  <a class="skip-link" href="#workspace">跳到实验区</a>
-  <header class="lab-header">
-    <a class="brand" href="index.html">星座撞一下<span>恋爱实验室</span></a>
-    <div class="header-actions">
-      <label class="theme-label" for="theme">外观<select id="theme"><option value="system">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select></label>
-      <button id="accountButton" type="button">登录 / 注册</button>
-    </div>
-  </header>
-  <main class="lab-shell" id="workspace" tabindex="-1">
-    <div class="page-heading"><div><h1>恋爱实验室</h1><p>把想说的话，先试着说一遍。</p></div><button id="plansButton" type="button">套餐与权益</button></div>
-    <div class="connection-strip"><p id="connection" role="status">正在连接服务…</p><button id="reconnect" type="button">重新连接</button></div>
-    <div class="notice" id="status" role="status" aria-live="polite" hidden></div>
-    <div class="notice error" id="error" role="alert" hidden></div>
-    <div class="workspace-grid">
-      <aside class="settings-panel" aria-label="实验设置">
-        <details id="settingsDetails" open>
-          <summary>人物与记录<span>设置实验对象</span></summary>
-          <div class="settings-body">
-            <label for="sessionList">已有实验</label>
-            <div class="session-picker"><select id="sessionList"><option value="">新建一份实验</option></select><button id="refreshSessions" type="button" aria-label="刷新实验列表">刷新</button></div>
-            <button id="newSession" type="button" class="text-button">新建实验</button>
-            <form id="profileForm" autocomplete="off">
-              <fieldset id="profileFields">
-                <legend>两个人的设定</legend>
-                <div class="person-block"><h2>我</h2><label for="meNickname">昵称</label><input id="meNickname" name="meNickname" maxlength="30" required placeholder="使用化名更安心" autocomplete="off">
-                  <div class="pair"><div><label for="meStar">星座</label><select id="meStar" required></select></div><div><label for="meMbti">MBTI</label><select id="meMbti" required></select></div></div>
-                </div>
-                <div class="person-block"><h2>对方</h2><label for="partnerNickname">昵称</label><input id="partnerNickname" name="partnerNickname" maxlength="30" required placeholder="建议不要使用真实姓名" autocomplete="off">
-                  <div class="pair"><div><label for="partnerStar">星座</label><select id="partnerStar" required></select></div><div><label for="partnerMbti">MBTI</label><select id="partnerMbti" required></select></div></div>
-                </div>
-                <label for="relationship">关系阶段</label><select id="relationship"><option value="刚认识">刚认识</option><option value="朋友">朋友</option><option value="暧昧探索">暧昧探索</option><option value="恋爱中">恋爱中</option><option value="磨合中">磨合中</option><option value="分开后沟通">分开后沟通</option></select>
-                <label for="style">对方角色的说话风格</label><textarea id="style" rows="2" maxlength="100" required placeholder="例如：简短直接，偶尔开玩笑；不替对方作决定"></textarea>
-                <label for="source">模型费用来源</label><select id="source"><option value="byok">自带 DeepSeek Key（需购买权益）</option><option value="platform">平台 API（需购买平台包）</option></select>
-                <p class="help">星座与 MBTI 只是创作设定，不是识人或预测关系的依据。人物与来源保存后固定，修改需新建实验。</p>
-                <label class="check"><input id="adult" type="checkbox" required><span>双方均为成年人，我自愿使用此功能。</span></label>
-                <label class="check"><input id="profileConsent" type="checkbox" required><span>我有权使用所填资料，并已告知对方将用于 AI 模拟与分析。</span></label>
-              </fieldset>
-              <button id="createSession" type="submit" class="primary full">创建实验</button>
-            </form>
-            <div class="retention" id="retention" hidden><strong>本实验的保留时间</strong><p id="expiresAt"></p><p id="countdown" class="countdown"></p><p class="help">从创建起固定 72 小时，导入和对话不会延长。到期后原文、画像与报告一并删除。</p><button id="deleteSession" type="button" class="danger">立即删除实验</button></div>
-            <details class="import-panel" id="importDetails"><summary>参考聊天记录<span id="importCount">尚未导入</span></summary><div class="details-content">
-              <p class="help" id="importHelp">仅接受 UTF-8 TXT 或粘贴文本，不支持图片/OCR。最多连续 3 个自然日、12,000 字、500 行；文件最大 64 KB。每行格式：YYYY-MM-DD HH:mm 昵称: 内容。</p>
-              <label for="chatFile">选择 TXT 文件</label><input id="chatFile" type="file" accept=".txt,text/plain" aria-describedby="importHelp">
-              <label for="importText">或粘贴记录</label><textarea id="importText" rows="6" maxlength="24000" spellcheck="false" autocomplete="off" placeholder="2026-11-29 09:30 小岚: 今天想早点休息。" aria-describedby="importHelp"></textarea>
-              <div class="button-row"><button id="redact" type="button">辅助脱敏</button><button id="previewImport" type="button">检查并预览</button></div>
-              <p class="help">脱敏仅辅助替换常见手机号、邮箱和身份证号，无法保证全部识别。请自行检查姓名、地址等信息。</p>
-              <div id="importPreview" hidden>
-                <div class="pair"><div><label for="startDate">起始日期</label><input id="startDate" type="date" required></div><div><label for="endDate">结束日期</label><input id="endDate" type="date" required></div></div>
-                <label for="targetSpeaker">模拟的目标说话人</label><select id="targetSpeaker"></select>
-                <p id="previewSummary" class="help"></p><pre id="previewText" class="preview-text" tabindex="0" aria-label="待导入记录预览"></pre>
-                <label class="check"><input id="importConsent" type="checkbox"><span>我已检查预览，拥有使用权且已告知对方；双方成年、自愿，允许将所选记录用于 AI 分析。</span></label>
-                <button id="importSubmit" class="primary full" type="button">确认导入所选记录</button>
-              </div>
-            </div></details>
-          </div>
-        </details>
-      </aside>
-      <section class="conversation-panel" aria-label="AI 实验区">
-        <div class="mode-tabs" role="tablist" aria-label="实验模式"><button id="tab-chat" role="tab" aria-selected="true" aria-controls="conversationBody" tabindex="0" data-mode="chat" type="button">模拟聊天</button><button id="tab-analyze" role="tab" aria-selected="false" aria-controls="conversationBody" tabindex="-1" data-mode="analyze" type="button">心情分析</button><button id="tab-rehearse" role="tab" aria-selected="false" aria-controls="conversationBody" tabindex="-1" data-mode="rehearse" type="button">回复预演</button></div>
-        <div class="mode-intro"><h2 id="modeTitle">试着开始一段对话</h2><p id="modeDescription">参考设定与已导入记录生成 AI 角色。它不是对方本人，也无法知道对方真实想法。</p></div>
-        <div id="conversationBody" role="tabpanel" aria-labelledby="tab-chat" tabindex="0">
-          <div id="emptyState" class="empty-state"><div class="orbit-mark" aria-hidden="true"></div><h3>给这段对话一个起点</h3><p>设置两个人，登录后创建实验。可以先查看示例，了解三种模式的表达方式。</p><button id="exampleButton" type="button">查看标注示例</button></div>
-          <article id="example" class="example" hidden><span class="badge">静态示例 · 非真实分析 · 不消耗额度</span><h3 id="exampleTitle"></h3><p id="exampleText"></p><button id="closeExample" type="button" class="text-button">收起示例</button></article>
-          <div id="messages" class="messages" role="log" aria-live="polite" aria-relevant="additions" aria-label="当前模式的对话记录"></div>
-        </div>
-        <div class="composer-area">
-          <details class="model-settings"><summary>模型连接<span id="sourceLabel">自带 Key</span></summary><div class="details-content">
-            <div class="pair"><div><label for="provider">服务商</label><select id="provider"><option value="deepseek">DeepSeek 官方</option></select></div><div><label for="model">模型名称</label><input id="model" maxlength="100" placeholder="填写已开通的模型名称" autocomplete="off"></div></div>
-            <div id="keyGroup"><label for="apiKey">DeepSeek API Key</label><input id="apiKey" type="password" autocomplete="off" spellcheck="false" maxlength="512" placeholder="仅本次请求使用" aria-describedby="keyHelp"><p class="help" id="keyHelp">仅保留在页面内存。发送时经本站后端转发到 DeepSeek 官方，提交后、切换到后台或离开页面即清空；不存入浏览器存储。模型费用由你的服务商账户承担。</p></div>
-            <p class="help" id="platformHelp" hidden>平台包由服务器提供模型凭据，无需填写 Key。所有模式共用平台包额度。</p>
-          </div></details>
-          <form id="chatForm" autocomplete="off"><label for="message" id="messageLabel">想对 AI 角色说的话</label><textarea id="message" rows="3" maxlength="4000" placeholder="例如：今晚想一起散步，你有空吗？" required></textarea><div class="composer-bottom"><p id="quota" class="help">登录后查看可用权益</p><div class="button-row"><button id="cancelRequest" type="button" hidden>停止等待</button><button id="sendMessage" class="primary" type="submit">发送</button></div></div><p class="help keyboard-hint">Ctrl / ⌘ + Enter 发送。聊天、分析、预演每次成功请求各扣 1 次。</p></form>
-        </div>
-      </section>
-    </div>
-    <footer class="privacy-note"><details><summary>隐私、保留期限与使用边界</summary><p>这是 AI 模拟工具，不代表对方本人，不用于心理诊断。心情分析应结合原句给出依据、不确定性与多种解释，不提供读心结论或准确率。请优先和对方直接沟通。</p><p>浏览器不持久保存 Key、聊天、画像或报告，只有外观偏好可保存在本地。服务器保存的原文、画像与报告以实验创建时间起固定 72 小时为限，可随时一并删除。页面隐藏时清空 Key；退出账户时清空敏感视图。</p><p>模型请求会经过本站后端及所选服务商。平台与服务商的安全日志、备份另行适用其保留政策，不能承诺全链路即时删除。请不要上传不必要的敏感资料。</p><p>套餐从付款成功起计算 72 小时，实验记录从创建起计算 72 小时，两个期限独立；权益到期不能继续调用。不自动续费。刷新、超时或停止等待不会撤销已到达服务器的请求，服务器若成功完成仍可能扣次。</p></details></footer>
-  </main>
-  <dialog id="accountDialog" aria-labelledby="accountTitle"><div class="dialog-heading"><h2 id="accountTitle">账户</h2><button type="button" data-close="accountDialog">关闭</button></div><div id="signedOut"><p class="help">账户由本站服务端管理。密码至少 10 位，暂不提供密码找回，请妥善保存。</p><form id="authForm"><label for="username">用户名</label><input id="username" autocomplete="username" minlength="3" maxlength="40" required><label for="password">密码</label><input id="password" type="password" autocomplete="current-password" minlength="10" maxlength="128" required><div class="button-row auth-actions"><button id="login" type="submit" class="primary" value="login">登录</button><button id="register" type="submit" value="register">注册并登录</button></div></form></div><div id="signedIn" hidden><p id="accountName"></p><button id="logout" type="button" class="danger">退出账户并清空页面</button></div><p id="accountError" class="dialog-error" role="alert" hidden></p></dialog>
-  <dialog id="plansDialog" aria-labelledby="plansTitle"><div class="dialog-heading"><h2 id="plansTitle">套餐与权益</h2><button type="button" data-close="plansDialog">关闭</button></div><p id="paymentNotice" class="notice"></p><p class="help">所有模式共享次数，每次成功请求扣 1 次。自带 Key 也需购买本站使用权益，不能通过切换来源绕过收费。</p><div id="plans" class="plans"></div><div id="entitlements" class="help"></div><p class="help">购买前请核对金额与次数。使用期从付款成功开始计算 72 小时，不自动续费。记录另从创建开始保留 72 小时，权益到期不能继续调用。</p><div id="checkout" hidden><p id="checkoutSummary"></p><a id="checkoutLink" class="button primary" target="_blank" rel="noopener noreferrer">前往支付宝付款</a><p class="help">仅服务器订单状态为 paid 时开通。跳回本站或打开支付链接均不代表支付成功。</p></div><div class="dialog-heading"><h3>我的订单</h3><button id="refreshOrders" type="button">刷新订单与权益</button></div><div id="orders" class="orders"><p class="help">登录后查看订单。</p></div><p id="plansError" class="dialog-error" role="alert" hidden></p></dialog>
-  <noscript><p class="notice">请启用 JavaScript 以使用实验室。静态页面不提供 AI 或支付服务。</p></noscript>
+  <div class="box">
+    <h1>恋爱实验室已经搬到独立网址</h1>
+    <p>正在跳转。如果没有自动跳转，请点击下面的按钮。实验室需要账号与 AI 后端，GitHub Pages 这类静态托管无法提供。</p>
+    <a id="go" href="https://love-lab-84336.app.workbuddy.host/?sharecode=DK76XQTPRG">前往恋爱实验室</a>
+  </div>
 </body>
 </html>
