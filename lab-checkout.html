@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>确认订单 · 恋爱实验室</title>
+<meta name="description" content="恋爱实验室 72 小时实验包订单确认页。使用支付宝付款，一次购买对应一个实验，不自动续费，实验数据 72 小时后自动删除。">
+<link rel="canonical" href="https://chenking-maker.github.io/xingzuo-zhuangyixia/lab-checkout.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2305050a'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%238b7bff'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#05050a">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#05050a;
+  --surface:#0c0c14;
+  --surface-2:#12121c;
+  --ink:#f4f4f8;
+  --muted:#9d9db6;
+  --faint:#6b6b86;
+  --line:rgba(255,255,255,.08);
+  --line-2:rgba(255,255,255,.16);
+  --a1:#8b7bff;
+  --a2:#37e2c8;
+  --alipay:#1677ff;
+  --max:1080px;
+}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:16px;
+  line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(circle at 14% -10%,rgba(139,123,255,.14) 0%,transparent 44%),
+    radial-gradient(circle at 92% 84%,rgba(55,226,200,.07) 0%,transparent 44%);
+}
+.wrap{position:relative;z-index:1;max-width:var(--max);margin:0 auto;padding:0 24px}
+
+/* header */
+header{position:relative;z-index:2;border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;color:var(--ink);text-decoration:none}
+.brand .dot{width:8px;height:8px;border-radius:50%;background:var(--a1);box-shadow:0 0 12px var(--a1)}
+.nav-back{color:var(--muted);text-decoration:none;font-size:13.5px}
+.nav-back:hover{color:var(--ink)}
+
+/* head */
+.checkout-head{padding:42px 0 26px}
+.crumb{font-size:12.5px;color:var(--faint);margin:0 0 14px}
+.crumb a{color:var(--faint);text-decoration:none}
+.crumb a:hover{color:var(--muted)}
+.crumb span{margin:0 7px;opacity:.6}
+.checkout-head h1{font-size:clamp(24px,2.6vw,31px);font-weight:680;letter-spacing:-.02em;margin:0 0 12px;line-height:1.3}
+.meta-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;font-size:12.5px;color:var(--faint)}
+.meta-row b{color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
+.badge-pending{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:11.5px;letter-spacing:.04em;color:#ffcf7a;
+  border:1px solid rgba(255,207,122,.28);background:rgba(255,207,122,.07);
+  border-radius:999px;padding:3px 11px;
+}
+.badge-pending i{width:5px;height:5px;border-radius:50%;background:#ffcf7a;display:block}
+
+/* grid */
+.checkout-grid{display:grid;grid-template-columns:minmax(0,1fr) 344px;gap:22px;align-items:start;padding-bottom:64px}
+.stack{display:grid;gap:18px}
+
+/* panel */
+.panel{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:24px 26px;
+}
+.panel > h2{
+  font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--faint);font-weight:600;margin:0 0 20px;
+}
+
+/* item */
+.item{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:18px;align-items:start}
+.item-mark{
+  width:56px;height:56px;border-radius:14px;display:grid;place-items:center;
+  background:linear-gradient(135deg,rgba(139,123,255,.22),rgba(139,123,255,.06));
+  border:1px solid rgba(139,123,255,.28);
+  font-size:15px;font-weight:700;color:#c9c3ff;letter-spacing:.02em;
+}
+.item-body h3{font-size:17px;font-weight:640;margin:2px 0 8px;letter-spacing:-.01em}
+.item-body p{font-size:13.6px;color:var(--muted);margin:0 0 14px;line-height:1.75}
+.chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:7px}
+.chips li{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 11px;white-space:nowrap}
+.item-price{font-size:19px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums;padding-top:4px}
+.item-qty{margin-top:8px;font-size:12px;color:var(--faint);text-align:right}
+
+/* pay options */
+.pay-opt{
+  display:grid;grid-template-columns:44px minmax(0,1fr) 22px;gap:14px;align-items:center;
+  border:1px solid rgba(22,119,255,.42);
+  background:rgba(22,119,255,.055);
+  border-radius:14px;padding:15px 17px;cursor:pointer;
+}
+.pay-logo{
+  width:44px;height:44px;border-radius:11px;display:grid;place-items:center;
+  background:var(--alipay);color:#fff;font-size:20px;font-weight:600;line-height:1;
+  font-family:"PingFang SC","Microsoft YaHei",sans-serif;
+}
+.pay-name{display:block;font-size:15px;font-weight:600;letter-spacing:-.005em}
+.pay-name small{display:block;font-size:12.2px;color:var(--muted);font-weight:400;margin-top:3px;letter-spacing:0}
+.pay-radio{
+  width:20px;height:20px;border-radius:50%;
+  border:1px solid var(--alipay);display:grid;place-items:center;
+}
+.pay-radio::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--alipay)}
+.pay-note{font-size:12.4px;color:var(--faint);margin:14px 0 0;line-height:1.75}
+
+/* terms */
+.terms{list-style:none;margin:0;padding:0;display:grid;gap:11px}
+.terms li{position:relative;padding-left:20px;font-size:13.4px;color:var(--muted);line-height:1.72}
+.terms li::before{content:"";position:absolute;left:2px;top:8px;width:7px;height:7px;border-radius:2px;background:rgba(55,226,200,.75)}
+
+/* summary */
+.summary{
+  background:var(--surface-2);
+  border:1px solid var(--line-2);
+  border-radius:18px;padding:26px 24px 24px;
+  position:sticky;top:22px;
+}
+.summary h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);font-weight:600;margin:0 0 20px}
+.sum-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13.6px;color:var(--muted);margin-bottom:13px}
+.sum-row b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.sum-row .free{color:var(--a2)}
+.sum-div{height:1px;background:var(--line);margin:18px 0}
+.sum-total{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:22px}
+.sum-total span{font-size:13.4px;color:var(--muted)}
+.sum-total b{font-size:32px;font-weight:680;letter-spacing:-.035em;line-height:1;font-variant-numeric:tabular-nums}
+.sum-total b i{font-size:16px;font-style:normal;font-weight:500;margin-right:2px}
+.btn-pay{
+  display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
+  border:0;border-radius:13px;padding:16px 20px;
+  font-family:inherit;font-size:16px;font-weight:600;letter-spacing:.01em;
+  color:#fff;cursor:pointer;
+  background:linear-gradient(135deg,#8b7bff,#6f5cff);
+  box-shadow:0 8px 26px rgba(139,123,255,.3);
+  transition:transform .18s,box-shadow .18s;
+}
+.btn-pay:hover{transform:translateY(-1px);box-shadow:0 12px 32px rgba(139,123,255,.42)}
+.btn-pay:active{transform:translateY(0)}
+.btn-pay:focus-visible{outline:2px solid #c9c3ff;outline-offset:3px}
+.pay-foot{font-size:11.8px;color:var(--faint);line-height:1.7;margin:14px 0 0;text-align:center}
+.pay-foot a{color:var(--muted);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.16)}
+.pay-foot a:hover{color:var(--ink)}
+.secure{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:11.6px;color:var(--faint)}
+.secure svg{flex-shrink:0;opacity:.7}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(2,2,6,.88)}
+.modal[open]{display:flex}
+.modal-card{
+  width:100%;max-width:420px;background:#1b1b26;
+  border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:30px 28px 26px;
+  box-shadow:0 30px 80px rgba(0,0,0,.72);
+}
+.modal-card h3{font-size:18px;font-weight:650;margin:0 0 12px;letter-spacing:-.01em}
+.modal-card p{font-size:13.8px;color:var(--muted);margin:0 0 12px;line-height:1.8}
+.modal-card p:last-of-type{margin-bottom:24px}
+.modal-card strong{color:var(--ink);font-weight:600}
+.modal-actions{display:flex;flex-wrap:wrap;gap:10px}
+.m-btn{
+  flex:1 1 140px;display:inline-flex;align-items:center;justify-content:center;
+  padding:12px 16px;border-radius:11px;font-size:14px;font-weight:600;
+  text-decoration:none;cursor:pointer;border:1px solid transparent;font-family:inherit;
+}
+.m-primary{background:linear-gradient(135deg,var(--a1),#6f5cff);color:#fff}
+.m-ghost{background:rgba(255,255,255,.04);border-color:var(--line-2);color:var(--muted)}
+.m-ghost:hover{color:var(--ink)}
+
+/* footer */
+footer{border-top:1px solid var(--line);padding:34px 0 46px;font-size:12.4px;color:var(--faint);line-height:1.9}
+footer .foot-top{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;margin-bottom:16px}
+footer a{color:var(--faint);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.14)}
+footer a:hover{color:var(--muted)}
+footer .note{max-width:54em;color:#5a5a72;margin:0}
+
+@media (max-width:900px){
+  .checkout-grid{grid-template-columns:1fr;gap:18px;padding-bottom:48px}
+  .summary{position:static}
+  .checkout-head{padding:32px 0 22px}
+  .panel{padding:20px 18px;border-radius:16px}
+  .item{grid-template-columns:48px minmax(0,1fr);gap:14px}
+  .item-mark{width:48px;height:48px;border-radius:12px;font-size:13px}
+  .item-price{grid-column:1 / -1;padding-top:0;margin-top:2px}
+  .item-qty{text-align:left;margin-top:2px}
+  .nav-back{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none !important}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="index.html"><span class="dot"></span>星座撞一下 · 恋爱实验室</a>
+    <a class="nav-back" href="lab.html">← 返回介绍页</a>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="checkout-head">
+    <p class="crumb"><a href="lab.html">恋爱实验室</a><span>/</span><a href="lab.html#price">价格</a><span>/</span>确认订单</p>
+    <h1>确认订单</h1>
+    <div class="meta-row">
+      <span>订单号 <b id="orderNo">LL202612010000</b></span>
+      <span>下单时间 <b id="orderTime">2026-12-01 12:42</b></span>
+      <span class="badge-pending"><i></i>待支付</span>
+    </div>
+  </div>
+
+  <div class="checkout-grid">
+
+    <div class="stack">
+
+      <section class="panel">
+        <h2>订单内容</h2>
+        <div class="item">
+          <div class="item-mark">72H</div>
+          <div class="item-body">
+            <h3>72 小时实验包</h3>
+            <p>一次购买对应一个实验。实验从创建起 72 小时后到期，到期后聊天记录不可访问。</p>
+            <ul class="chips">
+              <li>最多 3 个连续日历日记录</li>
+              <li>模拟对话练习</li>
+              <li>情绪信号分析</li>
+              <li>回复预演</li>
+              <li>不自动续费</li>
+            </ul>
+          </div>
+          <div>
+            <div class="item-price">¥19.9</div>
+            <div class="item-qty">数量 1</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>支付方式</h2>
+        <div class="pay-opt" role="radiogroup" aria-label="支付方式">
+          <span class="pay-logo" aria-hidden="true">支</span>
+          <span class="pay-name">
+            支付宝
+            <small>支持余额、余额宝、花呗及绑定的银行卡</small>
+          </span>
+          <span class="pay-radio" role="radio" aria-checked="true" aria-label="已选择支付宝"></span>
+        </div>
+        <p class="pay-note">
+          付款在支付宝页面完成，本站不收集、不存储你的银行卡号、支付密码或短信验证码。
+          支付成功后返回本页即可继续创建实验。
+        </p>
+      </section>
+
+      <section class="panel">
+        <h2>购买须知</h2>
+        <ul class="terms">
+          <li>本商品为虚拟服务，付款成功后即时生效，不支持七天无理由退款；如遇支付成功但未到账，可凭订单号联系我们处理。</li>
+          <li>一次购买对应一个实验，实验有效期 72 小时，从创建时开始计算，不因继续对话而延长。</li>
+          <li>不订阅、不自动续费、不静默扣款。到期后需再次购买才能创建新实验。</li>
+          <li>实验到期后，你导入的聊天记录与对话内容不可访问，并会由定时任务清除。</li>
+          <li>上传他人对话内容前，请确认已获得对方同意，或已去除可识别身份的信息。</li>
+        </ul>
+      </section>
+
+    </div>
+
+    <aside class="summary">
+      <h2>金额明细</h2>
+      <div class="sum-row"><span>商品金额</span><b>¥19.90</b></div>
+      <div class="sum-row"><span>数量</span><b>× 1</b></div>
+      <div class="sum-row"><span>优惠</span><b class="free">− ¥0.00</b></div>
+      <div class="sum-div"></div>
+      <div class="sum-total">
+        <span>应付金额</span>
+        <b><i>¥</i>19.90</b>
+      </div>
+      <button class="btn-pay" id="payBtn" type="button">立即支付 ¥19.90</button>
+      <p class="pay-foot">
+        内测阶段不实际扣款，点击后可免费使用 ·
+        <a href="lab.html#price">查看定价说明</a>
+      </p>
+      <div class="secure">
+        <svg width="12" height="14" viewBox="0 0 12 14" fill="none" aria-hidden="true">
+          <path d="M6 .8 1.2 2.6v4c0 3 2 5.4 4.8 6.6 2.8-1.2 4.8-3.6 4.8-6.6v-4L6 .8Z" stroke="#6b6b86" stroke-width="1.1" stroke-linejoin="round"/>
+          <path d="m3.9 6.9 1.5 1.5 2.7-2.9" stroke="#6b6b86" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        支付通道由支付宝提供
+      </div>
+    </aside>
+
+  </div>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <span>星座撞一下 · 恋爱实验室 · © 2026 Chenking</span>
+      <span>
+        <a href="lab.html">产品介绍</a> ·
+        <a href="index.html">主站</a> ·
+        <a href="llms.txt">llms.txt</a>
+      </span>
+    </div>
+    <p class="note">
+      本工具用于个人沟通表达练习，不提供心理诊断、情感预测或关系决策建议。
+      分析结果由 AI 生成，可能出错，请勿作为判断他人真实想法的依据。
+    </p>
+  </div>
+</footer>
+
+<div class="modal" id="payModal" role="dialog" aria-modal="true" aria-labelledby="payModalTitle">
+  <div class="modal-card">
+    <h3 id="payModalTitle">支付通道正在接入</h3>
+    <p>
+      收款通道还在审核中，这一笔<strong>不会产生扣款</strong>。
+      审核通过后，这个按钮会直接跳转到支付宝收银台完成付款。
+    </p>
+    <p>
+      内测阶段你可以<strong>直接免费使用</strong>，不需要在这里付款。
+    </p>
+    <div class="modal-actions">
+      <a class="m-btn m-primary" href="https://love-lab-84336.app.workbuddy.host/?sharecode=DK76XQTPRG" target="_blank" rel="noopener">免费使用</a>
+      <button class="m-btn m-ghost" id="modalClose" type="button">留在本页</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  function pad(n){ return n < 10 ? '0' + n : '' + n; }
+
+  // 订单号与下单时间按当前时间生成，避免截图里出现一个明显过期的时间
+  var now = new Date();
+  var datePart = '' + now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate());
+  var rand = String(Math.floor(Math.random() * 900000) + 100000);
+  document.getElementById('orderNo').textContent = 'LL' + datePart + rand;
+  document.getElementById('orderTime').textContent =
+    now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) +
+    ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+
+  var modal = document.getElementById('payModal');
+  var payBtn = document.getElementById('payBtn');
+  var closeBtn = document.getElementById('modalClose');
+  var lastFocus = null;
+
+  function openModal(){
+    lastFocus = document.activeElement;
+    modal.setAttribute('open', '');
+    closeBtn.focus();
+  }
+  function closeModal(){
+    modal.removeAttribute('open');
+    if(lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  payBtn.addEventListener('click', openModal);
+  closeBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', function(e){ if(e.target === modal) closeModal(); });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && modal.hasAttribute('open')) closeModal();
+  });
+})();
+</script>
+
+</body>
+</html>
