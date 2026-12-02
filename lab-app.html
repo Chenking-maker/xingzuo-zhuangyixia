@@ -1,117 +1,33 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#171422">
+  <meta name="theme-color" content="#05050a">
   <meta name="description" content="星座撞一下恋爱实验室：参考经授权的聊天，进行 AI 对话模拟、心情分析与回复预演。">
   <meta name="referrer" content="same-origin">
-  <title>星座撞一下 / 恋爱实验室</title>
+  <title>聊天 · 星座撞一下 × 恋爱实验室</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2305050a'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%238b7bff'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/love-lab.css">
   <script src="js/love-lab.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#workspace">跳到实验区</a>
   <header class="lab-header">
-    <a class="brand" href="index.html">星座撞一下<span>恋爱实验室</span></a>
+    <a class="brand" href="index.html">星座撞一下<i class="brand-x" aria-hidden="true">×</i>恋爱实验室<span>对话练习</span></a>
     <div class="header-actions">
-      <label class="theme-label" for="theme">外观<select id="theme"><option value="system">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select></label>
+      <label class="theme-label" for="theme">外观<select id="theme"><option value="dark">深色</option><option value="light">浅色</option></select></label>
       <button id="accountButton" type="button">登录 / 注册</button>
     </div>
   </header>
   <main class="lab-shell" id="workspace" tabindex="-1">
-    <div class="page-heading"><div><h1>恋爱实验室</h1><p>把想说的话，先试着说一遍。</p></div><button id="plansButton" type="button">套餐与权益</button></div>
+    <div class="page-heading"><div><h1>恋爱实验室</h1><p>把想说的话，先试着说一遍。</p></div><a class="button" id="plansButton" href="plans.html">开通中心</a></div>
     <div class="connection-strip"><p id="connection" role="status">正在连接服务…</p><button id="reconnect" type="button">重新连接</button></div>
+    <div class="entitlement-strip" id="entitlementStrip" hidden>
+      <div><strong id="entitlementTitle">当前权益</strong><p id="entitlementText"></p></div>
+      <a class="button" id="centerLink" href="plans.html">开通 / 续期</a>
+    </div>
 
-    <details class="pricing" id="pricing" open>
-      <summary>价格与套餐<span>不自动续费 · 买多久用多久</span></summary>
-
-      <div class="price-block">
-        <h3>内置 AI<span>不用自备 Key，直接用平台通道</span></h3>
-        <div class="price-grid">
-          <article class="price-item featured">
-            <div class="pi-top"><strong>年卡</strong><span class="tag">最划算</span></div>
-            <div class="pi-price"><s>¥299</s>¥199</div>
-            <p class="pi-meta">约 <b>¥0.55/天</b> · 10000 次对话</p>
-            <button type="button" class="buy" data-plan="ai_year">购买年卡</button>
-          </article>
-          <article class="price-item">
-            <div class="pi-top"><strong>季卡</strong></div>
-            <div class="pi-price"><s>¥199</s>¥129</div>
-            <p class="pi-meta">约 <b>¥1.43/天</b> · 3000 次对话</p>
-            <button type="button" class="buy" data-plan="ai_quarter">购买季卡</button>
-          </article>
-          <article class="price-item">
-            <div class="pi-top"><strong>月卡</strong></div>
-            <div class="pi-price"><s>¥99</s>¥59</div>
-            <p class="pi-meta">约 <b>¥1.97/天</b> · 1200 次对话</p>
-            <button type="button" class="buy" data-plan="ai_month">购买月卡</button>
-          </article>
-          <article class="price-item">
-            <div class="pi-top"><strong>周卡</strong></div>
-            <div class="pi-price"><s>¥29</s>¥19</div>
-            <p class="pi-meta">约 <b>¥2.71/天</b> · 300 次对话</p>
-            <button type="button" class="buy" data-plan="ai_week">购买周卡</button>
-          </article>
-        </div>
-      </div>
-
-      <div class="price-block">
-        <h3>自设 API<span>填自己的 DeepSeek Key，价格更低</span></h3>
-        <div class="price-grid">
-          <article class="price-item featured">
-            <div class="pi-top"><strong>年卡</strong><span class="tag">最划算</span></div>
-            <div class="pi-price"><s>¥199</s>¥99</div>
-            <p class="pi-meta">约 <b>¥0.27/天</b> · 10000 次对话</p>
-            <button type="button" class="buy" data-plan="key_year">购买年卡</button>
-          </article>
-          <article class="price-item">
-            <div class="pi-top"><strong>季卡</strong></div>
-            <div class="pi-price"><s>¥99</s>¥49</div>
-            <p class="pi-meta">约 <b>¥0.54/天</b> · 3000 次对话</p>
-            <button type="button" class="buy" data-plan="key_quarter">购买季卡</button>
-          </article>
-          <article class="price-item">
-            <div class="pi-top"><strong>月卡</strong></div>
-            <div class="pi-price"><s>¥99</s>¥19.9</div>
-            <p class="pi-meta">约 <b>¥0.66/天</b> · 1200 次对话</p>
-            <button type="button" class="buy" data-plan="key_month">购买月卡</button>
-          </article>
-          <article class="price-item">
-            <div class="pi-top"><strong>周卡</strong></div>
-            <div class="pi-price"><s>¥19</s>¥9.9</div>
-            <p class="pi-meta">约 <b>¥1.41/天</b> · 300 次对话</p>
-            <button type="button" class="buy" data-plan="key_week">购买周卡</button>
-          </article>
-        </div>
-      </div>
-
-      <div class="price-block">
-        <h3>按次加购<span>只对一份实验生效，不占对话次数</span></h3>
-        <div class="price-grid">
-          <article class="price-item">
-            <div class="pi-top"><strong>72 小时畅聊体验包</strong></div>
-            <div class="pi-price">¥7.99</div>
-            <p class="pi-meta">建 1 份实验 · 最多 3 个连续日历日的记录 · 三种模式都能用 · 72 小时后自动失效</p>
-            <button type="button" class="buy" data-plan="trial72">购买体验包</button>
-          </article>
-          <article class="price-item">
-            <div class="pi-top"><strong>关系复盘报告</strong></div>
-            <div class="pi-price">¥5.99</div>
-            <p class="pi-meta">聊天结束后生成总结与建议：哪些话有效、哪些可能被误解、下一步怎么做</p>
-            <button type="button" class="buy" data-plan="addon_summary">购买复盘报告</button>
-          </article>
-          <article class="price-item">
-            <div class="pi-top"><strong>对话评分</strong></div>
-            <div class="pi-price">¥2</div>
-            <p class="pi-meta">看这一轮对话的表达质量分与逐项依据（评的是表达，不是对方的好感）</p>
-            <button type="button" class="buy" data-plan="addon_score">购买评分</button>
-          </article>
-        </div>
-      </div>
-
-      <p class="pricing-note">周期卡在有效期内可反复创建实验；每份实验的聊天记录仍从创建起固定保留 72 小时，到期即不可访问。加购项绑定单份实验，同一份实验不会重复扣。购买后不自动续费。</p>
-    </details>
     <div class="notice" id="status" role="status" aria-live="polite" hidden></div>
     <div class="notice error" id="error" role="alert" hidden></div>
     <div class="workspace-grid">
@@ -141,7 +57,7 @@
               <button id="createSession" type="submit" class="primary full">创建实验</button>
             </form>
             <div class="retention" id="retention" hidden><strong>本实验的保留时间</strong><p id="expiresAt"></p><p id="countdown" class="countdown"></p><p class="help">从创建起固定 72 小时，导入和对话不会延长。到期后原文、画像与报告一并删除。</p><button id="deleteSession" type="button" class="danger">立即删除实验</button></div>
-            <div class="addons" id="addonPanel" hidden><strong>这份实验的加购</strong><p class="help">复盘报告与对话评分只对当前这份实验生效，不占对话次数，同一份实验不会重复扣。</p><div class="button-row"><button id="scoreButton" type="button">对话评分 · ¥2</button><button id="summaryButton" type="button">关系复盘报告 · ¥5.99</button></div><div class="addon-result" id="addonResult" hidden></div></div>
+            <div class="addons" id="addonPanel" hidden><strong>这份实验的加购</strong><p class="help">复盘报告与对话评分只对当前这份实验生效，不占对话次数，同一份实验不会重复扣。未开通时会先跳到开通中心付款。</p><div class="button-row"><button id="scoreButton" type="button">对话评分 · ¥2</button><button id="summaryButton" type="button">关系复盘报告 · ¥5.99</button></div><div class="addon-result" id="addonResult" hidden></div></div>
             <details class="import-panel" id="importDetails"><summary>参考聊天记录<span id="importCount">尚未导入</span></summary><div class="details-content">
               <p class="help" id="importHelp">仅接受 UTF-8 TXT 或粘贴文本，不支持图片/OCR。最多连续 3 个自然日、12,000 字、500 行；文件最大 64 KB。每行格式：YYYY-MM-DD HH:mm 昵称: 内容。</p>
               <label for="chatFile">选择 TXT 文件</label><input id="chatFile" type="file" accept=".txt,text/plain" aria-describedby="importHelp">
@@ -179,8 +95,14 @@
     </div>
     <footer class="privacy-note"><details><summary>隐私、保留期限与使用边界</summary><p>这是 AI 模拟工具，不代表对方本人，不用于心理诊断。心情分析应结合原句给出依据、不确定性与多种解释，不提供读心结论或准确率。请优先和对方直接沟通。</p><p>浏览器不持久保存 Key、聊天、画像或报告，只有外观偏好可保存在本地。服务器保存的原文、画像与报告以实验创建时间起固定 72 小时为限，可随时一并删除。页面隐藏时清空 Key；退出账户时清空敏感视图。</p><p>模型请求会经过本站后端及所选服务商。平台与服务商的安全日志、备份另行适用其保留政策，不能承诺全链路即时删除。请不要上传不必要的敏感资料。</p><p>周期卡从付款成功起计算有效期，可按有效期反复创建实验；每份实验的记录仍从创建起固定保留 72 小时，两个期限独立。权益到期不能继续调用，不自动续费。刷新、超时或停止等待不会撤销已到达服务器的请求，服务器若成功完成仍可能扣次。</p></details></footer>
   </main>
-  <dialog id="accountDialog" aria-labelledby="accountTitle"><div class="dialog-heading"><h2 id="accountTitle">账户</h2><button type="button" data-close="accountDialog">关闭</button></div><div id="signedOut"><p class="help">用邮箱或用户名注册即可，密码至少 10 位。暂不提供密码找回，请妥善保存。</p><form id="authForm"><label for="username">邮箱或用户名</label><input id="username" autocomplete="username" minlength="3" maxlength="40" required><label for="password">密码</label><input id="password" type="password" autocomplete="current-password" minlength="10" maxlength="128" required><div class="button-row auth-actions"><button id="login" type="submit" class="primary" value="login">登录</button><button id="register" type="submit" value="register">注册并登录</button></div></form></div><div id="signedIn" hidden><p id="accountName"></p><button id="logout" type="button" class="danger">退出账户并清空页面</button></div><p id="accountError" class="dialog-error" role="alert" hidden></p></dialog>
-  <dialog id="plansDialog" aria-labelledby="plansTitle"><div class="dialog-heading"><h2 id="plansTitle">套餐与权益</h2><button type="button" data-close="plansDialog">关闭</button></div><p id="paymentNotice" class="notice"></p><p class="help">所有模式共享次数，每次成功请求扣 1 次。自带 Key 也需购买本站使用权益，不能通过切换来源绕过收费。</p><div id="plans" class="plans"></div><div id="entitlements" class="help"></div><p class="help">购买前请核对金额与次数。使用期从付款成功开始计算 72 小时，不自动续费。记录另从创建开始保留 72 小时，权益到期不能继续调用。</p><div id="checkout" hidden><p id="checkoutSummary"></p><a id="checkoutLink" class="button primary" target="_blank" rel="noopener noreferrer">前往支付宝付款</a><p class="help">仅服务器订单状态为 paid 时开通。跳回本站或打开支付链接均不代表支付成功。</p></div><div class="dialog-heading"><h3>我的订单</h3><button id="refreshOrders" type="button">刷新订单与权益</button></div><div id="orders" class="orders"><p class="help">登录后查看订单。</p></div><p id="plansError" class="dialog-error" role="alert" hidden></p></dialog>
+  <dialog id="accountDialog" aria-labelledby="accountTitle"><div class="dialog-heading"><h2 id="accountTitle">账户</h2><button type="button" data-close="accountDialog">关闭</button></div><div id="signedOut">
+    <div class="login-tabs" role="tablist" aria-label="登录方式">
+      <button id="tabPassword" role="tab" aria-selected="true" type="button">账号密码</button>
+      <button id="tabWorkbuddy" role="tab" aria-selected="false" type="button" hidden>WorkBuddy 登录</button>
+    </div>
+    <div id="passwordPanel"><p class="help">用邮箱或用户名注册即可，密码至少 10 位。暂不提供密码找回，请妥善保存。</p><form id="authForm"><label for="username">邮箱或用户名</label><input id="username" autocomplete="username" minlength="3" maxlength="40" required><label for="password">密码</label><input id="password" type="password" autocomplete="current-password" minlength="10" maxlength="128" required><div class="button-row auth-actions"><button id="login" type="submit" class="primary" value="login">登录</button><button id="register" type="submit" value="register">注册并登录</button></div></form></div>
+    <div id="workbuddyPanel" hidden><p class="help">点下面生成一组 6 位配对码，然后在 WorkBuddy 对话里把这句话发给助手；助手确认后这一页会自动登录。配对码 10 分钟内有效，只能用一次。</p><button id="startLink" type="button" class="primary full">生成配对码</button><div id="linkBox" hidden><p class="link-code" id="linkCode">------</p><div class="link-command"><code id="linkCommand"></code><button id="copyCommand" type="button">复制</button></div><p class="help" id="linkState">等待 WorkBuddy 确认…</p><button id="cancelLink" type="button" class="text-button">取消这次配对</button></div></div>
+  </div><div id="signedIn" hidden><p id="accountName"></p><button id="logout" type="button" class="danger">退出账户并清空页面</button></div><p id="accountError" class="dialog-error" role="alert" hidden></p></dialog>
   <noscript><p class="notice">请启用 JavaScript 以使用实验室。静态页面不提供 AI 或支付服务。</p></noscript>
 </body>
 </html>

@@ -286,22 +286,11 @@
 .footnote,.pk s,.tl span s,.g-scale,.goal{color:var(--faint)}
 select option{background:#151521;color:#f4f4f8}
 .live-dot{display:inline-block;width:6px;height:6px;background:var(--a2);border-radius:50%;margin-right:8px;box-shadow:0 0 12px var(--glow)}
-.intro-action{flex-shrink:0}
-.intro-action > span{display:block;text-align:center;color:var(--muted);font-size:11px;margin-top:12px}
-.intro-action .btn{display:flex;justify-content:space-between;align-items:center}
-.intro-action .btn span{font-size:22px;line-height:1}
 /* 恋爱实验室入口（原先写在内联 style 里，会被后端 CSP 挡掉） */
 .love-lab-entry{display:block;width:max-content;max-width:100%;margin:10px auto 0;
   color:#c7bcff;font-size:13px;line-height:1.6;text-underline-offset:4px;
   text-decoration-color:rgba(199,188,255,.45)}
 .love-lab-entry:hover{color:#e9e4ff;text-decoration-color:rgba(233,228,255,.7)}
-.intro-features{display:none}
-#s-intro h1{font-size:44px;line-height:1.2;letter-spacing:-.04em}
-#s-intro h1 br:last-of-type{display:block}
-#s-intro .kicker{letter-spacing:1px;font-size:10px;color:var(--muted)}
-#s-intro .hero{flex-shrink:0}
-#s-intro .center{padding-bottom:28px}
-#s-intro .layer-row span{color:var(--muted)}
 @media (hover:hover){
   .btn:not(:disabled):hover{filter:brightness(1.12);transform:translateY(-2px)}
   .cell:not(:disabled):hover,.act:not(:disabled):hover,.opt:not(:disabled):hover{border-color:var(--a1);background-color:rgba(145,140,220,.12)}
@@ -315,6 +304,8 @@ select option{background:#151521;color:#f4f4f8}
   .site-header{position:relative;z-index:10;height:96px;max-width:1280px;margin:auto;padding:0 48px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
   .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);font-weight:700;font-size:18px;letter-spacing:.04em}
   .brand-mark{font-size:32px;color:var(--a2);font-weight:400}
+  .brand-name{display:block;line-height:1.15}
+  .brand-x{font-style:normal;font-weight:300;color:var(--a2);opacity:.95;margin:0 10px;font-size:16px;vertical-align:1px}
   .brand small{display:block;color:var(--muted);font-size:8px;letter-spacing:.19em;font-weight:400;margin-top:5px}
   .header-right{display:flex;align-items:center;gap:32px}.edition{color:var(--muted);font-size:12px;letter-spacing:.06em}
   .help-menu{position:relative}.help-menu summary{cursor:pointer;list-style:none;border:1px solid var(--line-2);border-radius:999px;padding:10px 16px;font-size:12px;color:#d5d5e5}.help-menu summary::-webkit-details-marker{display:none}.help-menu summary span{margin-left:16px;color:var(--a2)}
@@ -347,34 +338,316 @@ select option{background:#151521;color:#f4f4f8}
   body[data-screen="s-intro"] #app{left:50%;transform:translateX(-50%);top:96px;bottom:0;max-width:1280px;width:100%;padding:0 48px;height:auto}
   #s-intro{position:relative;border:0;border-radius:0;box-shadow:none;background:none;padding:36px 0 16px;display:none;flex-shrink:0;scrollbar-width:none}
   #s-intro::-webkit-scrollbar{width:0;display:none}
-  #s-intro.on{display:flex}.intro-composition{position:relative;display:block;flex:0 0 auto;padding:12px 0 0 !important}
-  #s-intro .kicker{font-size:11px;letter-spacing:.16em;margin:0 0 20px}
-  #s-intro h1{font-size:clamp(58px,5.8vw,82px);line-height:1.14;letter-spacing:-.055em;margin:0 0 20px;font-weight:750;position:relative;width:53%}
-  #s-intro h1 br:last-of-type{display:block}
-  #s-intro .sub{font-size:15px;line-height:1.9;max-width:48%;position:relative}
-  #s-intro .layer-row{margin-top:18px}.layer-row span{font-size:11px;padding:6px 13px}
-  #s-intro .hero{position:absolute;right:0;top:0;width:52%;height:440px;margin:0;border-radius:50%;background:radial-gradient(ellipse at center,rgba(95,80,180,.13),transparent 66%);isolation:isolate}
-  #s-intro .orb{width:154px;height:154px;top:128px;margin-left:-77px;animation:none}.hero .o1{transform:translate(-60px,-15px);background:radial-gradient(circle at 30% 24%,#e0d2ff 0%,#9573e9 24%,#5135a3 62%,#1c123b 100%);box-shadow:inset -16px -12px 32px #160c4566,0 0 70px #9161fa33;z-index:2}.hero .o2{transform:translate(63px,65px);background:radial-gradient(circle at 28% 22%,#d1fff1 0%,#61cfbc 26%,#1d7d79 60%,#093139 100%);box-shadow:inset -12px -12px 28px #063c5566,0 0 70px #31c4b82b;z-index:3}
-  #s-intro .orb::after{opacity:.22;filter:blur(8px)}#s-intro .flash{display:none}
-  #s-intro .orbit{width:360px;height:360px;top:52px;margin-left:-180px;border-color:#d0bfff29;transform:rotate(-28deg) scaleY(.66);animation:none;z-index:4;pointer-events:none}
+  #s-intro.on{display:flex}          .layer-row span{font-size:11px;padding:6px 13px}
+    .hero .o1{transform:translate(-60px,-15px);background:radial-gradient(circle at 30% 24%,#e0d2ff 0%,#9573e9 24%,#5135a3 62%,#1c123b 100%);box-shadow:inset -16px -12px 32px #160c4566,0 0 70px #9161fa33;z-index:2}.hero .o2{transform:translate(63px,65px);background:radial-gradient(circle at 28% 22%,#d1fff1 0%,#61cfbc 26%,#1d7d79 60%,#093139 100%);box-shadow:inset -12px -12px 28px #063c5566,0 0 70px #31c4b82b;z-index:3}
+  
+  
   .orbital-ring{display:block;position:absolute;left:50%;border:1px solid #d0bfff14;border-radius:50%;pointer-events:none}.ring-two{width:430px;height:430px;top:14px;margin-left:-215px;transform:rotate(35deg) scaleY(.67)}.ring-three{width:300px;height:300px;top:82px;margin-left:-150px;transform:rotate(70deg) scaleY(.66)}
   .orbit-label{display:block;position:absolute;padding:12px 18px;border:1px solid #c2c0ed29;border-radius:12px;background:#181925d9;color:#d5d1ed;font-size:13px;z-index:5;box-shadow:0 10px 24px #0002}.label-one{top:85px;left:6%;transform:rotate(-6deg)}.label-two{bottom:65px;right:1%;transform:rotate(5deg);color:#9eddd1}
   .orbit-caption{display:block;position:absolute;bottom:2px;left:0;right:0;text-align:center;font-size:9px;letter-spacing:.25em;color:var(--faint)}
-  .intro-action{display:flex;align-items:center;gap:24px;margin-top:24px}.intro-action .btn{width:248px;padding:18px 22px}.intro-action > span{margin:0;font-size:12px}
-  .love-lab-entry{margin:13px 0 0;font-size:13px}
-  .intro-features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:26px;border-top:1px solid var(--line);padding-top:18px;gap:34px}.intro-features article{position:relative;padding-right:24px}.intro-features article + article{border-left:1px solid var(--line);padding-left:30px}.intro-features span{color:var(--a2);font-size:9px;letter-spacing:.12em}.intro-features h3{font-size:16px;font-weight:500;margin:8px 0 6px}.intro-features p{font-size:12px;color:var(--muted);line-height:1.75;margin:0}
-  #s-intro .footnote{text-align:left;font-size:10px;margin-top:10px}
-  .sheet{bottom:40px;border:1px solid var(--line-2);border-radius:22px;padding:24px;max-width:460px}.sheet .grab{display:none}.sheet h3{font-size:13px}
+    .love-lab-entry{margin:13px 0 0;font-size:13px}
+  .intro-features span{color:var(--a2);font-size:9px;letter-spacing:.12em}.intro-features h3{font-size:16px;font-weight:500;margin:8px 0 6px}.intro-features p{font-size:12px;color:var(--muted);line-height:1.75;margin:0}
+    .sheet{bottom:40px;border:1px solid var(--line-2);border-radius:22px;padding:24px;max-width:460px}.sheet .grab{display:none}.sheet h3{font-size:13px}
 }
 @media (min-width:900px) and (max-width:1100px){
   .site-header{padding:0 32px}.desktop-rail{left:32px;width:250px}.desktop-rail h2{font-size:27px}#app{left:320px;width:calc(100% - 340px);max-width:none}.screen{padding:26px}.edition{display:none}
-  body[data-screen="s-intro"] #app{padding:0 40px}.intro-features{gap:16px}.intro-features article + article{padding-left:20px}#s-intro .hero{transform:scale(.87);transform-origin:right center;right:-10px}
-}
+  body[data-screen="s-intro"] #app{padding:0 40px}}
 @media (min-width:900px) and (max-height:800px){
   .site-header{height:76px}#app{top:100px;bottom:24px}.desktop-rail{top:118px}.desktop-rail h2{font-size:27px}.rail-description{margin-bottom:16px}.journey li{padding:11px 0}.rail-profile{margin-top:20px}.rail-note{margin-top:16px}
-  body[data-screen="s-intro"] #app{top:76px}#s-intro{padding-top:24px}.intro-composition{padding-top:6px !important}#s-intro h1{font-size:60px}#s-intro .kicker{margin-bottom:16px}#s-intro .sub{font-size:14px}#s-intro .hero{height:380px;transform:scale(.85);transform-origin:center top}#s-intro .layer-row{margin-top:16px}.intro-action{margin-top:20px}.intro-features{margin-top:22px;padding-top:16px}
-}
+  body[data-screen="s-intro"] #app{top:76px}#s-intro{padding-top:24px}}
 @media (min-width:900px) and (max-height:650px){.desktop-rail{bottom:20px;overflow:auto}.rail-note{display:none}}
 @media (min-width:600px) and (max-width:899px){#app{max-width:620px;padding:28px 36px}.g3{grid-template-columns:repeat(4,1fr)}.cell{padding:16px 6px}.hint{font-size:14px}}
-@media (max-width:899px) and (max-height:740px){#s-intro .hero{height:92px;margin-bottom:14px}#s-intro h1{font-size:36px}#s-intro .center{justify-content:flex-start;padding-top:4px}#s-intro .sub{font-size:12px}.intro-action > span{margin-top:8px}}
+@media (max-width:899px) and (max-height:740px){}
 @media (prefers-reduced-motion:reduce){.screen.on{animation:none}.btn,.cell,.act,.opt{transition:none}}
+
+/* ---------- 恋爱实验室入口：从「一行小字」升级成主推卡片 ---------- */
+.header-lab{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border:1px solid rgba(55,226,200,.4);border-radius:999px;background:rgba(55,226,200,.08);color:#b9f5ea;font-size:12.5px;font-weight:600;text-decoration:none;white-space:nowrap;transition:background .2s ease,border-color .2s ease}
+.header-lab:hover{background:rgba(55,226,200,.16);border-color:rgba(55,226,200,.72)}
+.lab-cta{display:flex;align-items:center;gap:14px;width:100%;max-width:530px;margin:14px 0 0;padding:14px 16px;
+  border:1px solid rgba(139,123,255,.35);border-radius:16px;
+  background:linear-gradient(135deg,rgba(139,123,255,.15),rgba(55,226,200,.07));
+  color:var(--ink);text-decoration:none;box-shadow:0 14px 34px -24px rgba(139,123,255,.95);
+  transition:border-color .2s ease,transform .2s ease,background .2s ease}
+.lab-cta:hover{border-color:rgba(55,226,200,.62);transform:translateY(-1px);background:linear-gradient(135deg,rgba(139,123,255,.22),rgba(55,226,200,.13))}
+.lab-cta-mark{width:38px;height:38px;flex:0 0 38px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:18px;color:#0d0d16;background:linear-gradient(135deg,var(--a1),var(--a2));box-shadow:0 0 18px -4px var(--glow,rgba(139,123,255,.5))}
+.lab-cta-body{flex:1 1 auto;min-width:0;text-align:left}
+.lab-cta-body b{display:block;font-size:15px;font-weight:650;letter-spacing:.02em}
+.lab-cta-body s{display:block;text-decoration:none;font-size:11.5px;line-height:1.55;color:var(--muted);margin-top:2px}
+.lab-cta-go{flex:0 0 auto;display:flex;align-items:center;gap:5px;font-size:12px;color:var(--a2);white-space:nowrap}
+.lab-cta-go i{font-style:normal;transition:transform .2s ease}
+.lab-cta:hover .lab-cta-go i{transform:translateX(3px)}
+@media(max-width:899px){
+  .lab-cta{max-width:none;margin-top:12px;padding:12px 13px;gap:11px}
+  .lab-cta-mark{width:34px;height:34px;flex-basis:34px;font-size:16px}
+  .lab-cta-body b{font-size:14px}
+  .lab-cta-body s{font-size:11px}
+  .lab-cta-go{font-size:11.5px}
+}
+@media(max-width:899px) and (max-height:740px){
+  .lab-cta{padding:9px 12px;margin-top:9px}
+  .lab-cta-body s{display:none}
+}
+
+/* 手机窄屏：入口卡右侧只留一个箭头圆钮，把宽度让给文案 */
+@media(max-width:480px){
+  .lab-cta-go{font-size:0;width:34px;height:34px;flex-basis:34px;border-radius:50%;justify-content:center;
+    background:rgba(55,226,200,.14);border:1px solid rgba(55,226,200,.32)}
+  .lab-cta-go i{font-size:15px}
+}
+
+/* ---------- 自己说一句：入口与弹层 ---------- */
+.ask-entry{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 0;padding:12px 14px;
+  border:1px dashed rgba(139,123,255,.5);border-radius:14px;background:rgba(139,123,255,.07);
+  color:var(--ink);text-align:left;min-height:auto;cursor:pointer;transition:border-color .2s ease,background .2s ease}
+.ask-entry:hover{border-color:rgba(55,226,200,.62);background:rgba(55,226,200,.09)}
+.ask-entry-ic{width:30px;height:30px;flex:0 0 30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:rgba(139,123,255,.22);color:#d4cbff;font-size:14px}
+.ask-entry-body{flex:1 1 auto;min-width:0}
+.ask-entry-body b{display:block;font-size:13.5px;letter-spacing:.02em}
+.ask-entry-body s{display:block;text-decoration:none;font-size:11px;color:var(--muted);margin-top:2px;line-height:1.5}
+.ask-entry-go{color:var(--a2);font-size:14px;flex:0 0 auto}
+
+.ask-dialog{max-width:520px;width:calc(100% - 32px);border:1px solid rgba(211,213,255,.16);border-radius:20px;
+  background:#15141f;color:#f4f4f8;padding:22px;box-shadow:0 30px 80px #0008}
+.ask-dialog::backdrop{background:#07060dcc}
+.ask-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
+.ask-head h2{font-size:18px;margin:0}
+.ask-head button{background:transparent;border:0;color:var(--faint);font-size:12px;min-height:32px;padding:4px 6px;cursor:pointer}
+.ask-sub{font-size:12px;color:var(--muted);line-height:1.7;margin:0 0 14px}
+.ask-hint{font-size:11.5px;color:var(--faint);line-height:1.7;margin:8px 0 0}
+.ask-dialog label{display:block;font-size:12px;color:#c9c7dd;margin:12px 0 5px}
+.ask-dialog input,.ask-dialog textarea{width:100%;background:#0f0e18;border:1px solid rgba(211,213,255,.16);
+  border-radius:10px;color:#f4f4f8;padding:10px 12px;font-size:14px;min-height:42px;font-family:inherit}
+.ask-dialog textarea{resize:vertical;line-height:1.7}
+.ask-row{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.ask-row .btn{min-height:40px;font-size:13.5px}
+.ask-count{margin-left:auto;font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}
+.ask-quota{font-size:12px;color:#9fe8db;background:rgba(55,226,200,.1);border:1px solid rgba(55,226,200,.28);
+  border-radius:10px;padding:8px 11px;margin-bottom:6px;line-height:1.6}
+.ask-quota.empty{color:#ffc9a8;background:rgba(255,140,90,.1);border-color:rgba(255,140,90,.32)}
+.ask-error{font-size:12px;color:#ff9daf;margin:12px 0 0;line-height:1.7}
+.ask-buy{color:#9fe8db;text-underline-offset:3px}
+@media(max-width:899px){.ask-entry{padding:10px 12px;margin-top:10px}.ask-entry-body s{font-size:10.5px}}
+
+/* ==========================================================
+   开场双入口（gate）
+   左 = 星座撞一下（紫 --a1）/ 右 = 恋爱实验室（青 --a2）
+   桌面：斜切对分；移动：上下堆叠，斜边改为水平波纹
+   注意：#s-intro 在 900px 以上有独立容器规则，这里只接管内部
+   ========================================================== */
+.gate{position:relative;width:100%;display:flex;flex-direction:column;gap:14px}
+.gate-seam{display:none}
+
+.gate-side{position:relative;display:flex;flex-direction:column;justify-content:flex-end;
+  min-height:0;padding:22px 20px;border:1px solid var(--line);border-radius:20px;overflow:hidden;
+  text-decoration:none;color:var(--ink);isolation:isolate;
+  background:linear-gradient(150deg,rgba(26,24,46,.92),rgba(12,12,22,.96));
+  transition:border-color .32s var(--ease-out),transform .32s var(--ease-out),box-shadow .32s var(--ease-out)}
+.gate-left{--side:var(--a1);--side-soft:rgba(139,123,255,.16)}
+.gate-right{--side:var(--a2);--side-soft:rgba(55,226,200,.14);padding-top:62px}
+/* 侧栏底色：用各自主色做一层极淡的方向性光 */
+.gate-side::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.55;
+  background:radial-gradient(120% 90% at 18% 0%,var(--side-soft),transparent 62%);
+  transition:opacity .36s var(--ease-out)}
+.gate-side:hover,.gate-side:focus-visible{border-color:color-mix(in srgb,var(--side) 52%,transparent)}
+.gate-side:hover::before{opacity:1}
+.gate-side:focus-visible{outline:2px solid var(--side);outline-offset:3px}
+
+.gate-inner{position:relative;z-index:2}
+.gate-eyebrow{display:flex;align-items:center;gap:7px;margin:0 0 12px;
+  font-size:10.5px;letter-spacing:.15em;color:var(--muted);text-transform:uppercase}
+.gate-eyebrow .live-dot{background:var(--a1)}
+.gate-eyebrow .live-dot.alt{background:var(--a2);box-shadow:0 0 12px rgba(55,226,200,.5)}
+.gate-title{font-size:clamp(27px,7.4vw,38px);line-height:1.2;letter-spacing:-.035em;
+  font-weight:750;margin:0 0 12px}
+.gate-title .grad{background:linear-gradient(100deg,#c9bcff,#8b7bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gate-title .grad.alt{background:linear-gradient(100deg,#8ff3e2,#37e2c8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gate-sub{font-size:13px;line-height:1.85;color:var(--muted);margin:0 0 14px}
+.gate-tags{display:flex;flex-wrap:wrap;gap:7px;list-style:none;padding:0;margin:0 0 18px}
+.gate-tags li{font-size:10.5px;letter-spacing:.06em;color:#cfcbe8;
+  padding:5px 11px;border:1px solid var(--line-2);border-radius:999px;background:rgba(255,255,255,.03)}
+.gate-tags.alt li{color:#b6ece0;border-color:rgba(55,226,200,.26)}
+
+.gate-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;width:100%;
+  min-height:52px;padding:15px 22px;border:0;border-radius:13px;cursor:pointer;
+  font-size:15px;font-weight:700;letter-spacing:.01em;font-family:inherit;
+  background:linear-gradient(120deg,#9b8cff,#6f5cf0);color:#fff;
+  box-shadow:0 12px 30px -16px var(--a1);
+  transition:transform .22s var(--ease-out),box-shadow .22s var(--ease-out),filter .22s var(--ease-out)}
+.gate-btn span{transition:transform .26s var(--ease)}
+.gate-btn.ghost{background:rgba(55,226,200,.1);color:#9fe8db;
+  border:1px solid rgba(55,226,200,.42);box-shadow:none}
+.gate-side:hover .gate-btn{transform:translateY(-2px);box-shadow:0 16px 36px -16px var(--a1)}
+.gate-side:hover .gate-btn span{transform:translate(3px,-3px)}
+.gate-right:hover .gate-btn span{transform:translateX(4px)}
+.gate-right:hover .gate-btn.ghost{background:rgba(55,226,200,.18);border-color:rgba(55,226,200,.7);box-shadow:0 14px 34px -18px var(--a2)}
+.gate-btn:active{transform:translateY(0) scale(.985)}
+.gate-foot{font-size:10.5px;color:var(--faint);margin:11px 0 0;text-align:center}
+.gate-note{text-align:center;font-size:10px;margin:4px 0 0}
+
+/* ---- 两侧装饰：移动端收敛成一条窄带，不抢文字 ---- */
+.gate-art{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.gate-orbit{position:absolute;top:-56px;right:-48px;width:188px;height:188px;
+  border:1px solid rgba(208,191,255,.16);border-radius:50%;transform:rotate(-24deg) scaleY(.7)}
+.gate-orb{position:absolute;border-radius:50%}
+.go1{top:-24px;right:34px;width:72px;height:72px;
+  background:radial-gradient(circle at 32% 26%,#e3d7ff,#9573e9 38%,#4b2f9c 100%);
+  box-shadow:inset -8px -6px 18px #1b1140,0 10px 32px -10px rgba(139,123,255,.6)}
+.go2{top:14px;right:-14px;width:54px;height:54px;
+  background:radial-gradient(circle at 34% 28%,#b9fff0,#37e2c8 40%,#107f71 100%);
+  box-shadow:inset -6px -5px 14px #06342f,0 10px 26px -12px rgba(55,226,200,.55)}
+.gate-bubble,.gate-chat{display:none}
+.gate-wave{position:absolute;top:-70px;right:-60px;width:208px;height:208px;border-radius:50%;
+  background:radial-gradient(circle,rgba(55,226,200,.18),transparent 64%)}
+/* 移动端右卡补一组对话气泡做视觉呼应，和左卡的球体形成对仗 */
+.gate-right .gate-art::after{content:"先试说一遍。";position:absolute;top:34px;right:16px;
+  padding:9px 13px;border-radius:12px;border-bottom-right-radius:4px;
+  background:rgba(55,226,200,.13);border:1px solid rgba(55,226,200,.32);
+  color:#9fe8db;font-size:11px;line-height:1;transform:rotate(3deg)}
+.gate-right .gate-art::before{content:"这句话我该怎么说？";position:absolute;top:-6px;right:52px;
+  padding:9px 13px;border-radius:12px;border-bottom-left-radius:4px;
+  background:rgba(22,28,36,.9);border:1px solid rgba(255,255,255,.1);
+  color:#9aa7ad;font-size:11px;line-height:1;transform:rotate(-2deg)}
+
+@media(prefers-reduced-motion:reduce){
+  .gate-side,.gate-btn,.gate-btn span{transition:none}
+  .gate-side:hover .gate-btn{transform:none}
+}
+
+/* ---------- 桌面：斜切对分 ---------- */
+@media (min-width:900px){
+  /* 开场屏接管整个视口：两扇门要顶天立地才有分割感 */
+  body[data-screen="s-intro"] #app{top:96px;bottom:0;padding:0 40px 18px}
+  #s-intro{padding:0;overflow:hidden}
+  #s-intro.on{display:flex;flex-direction:column}
+
+  .gate{flex:1 1 auto;flex-direction:row;gap:0;min-height:0;border-radius:26px;
+    overflow:hidden;border:1px solid var(--line);background:#0a0a12}
+  /* 斜切：左右各用 clip-path 切出互补的梯形，中间天然形成一道斜缝。
+     --cut 控制斜度，两侧必须互补，否则会露底或重叠。 */
+  .gate{--cut:76px}
+  .gate-side{position:absolute;inset:0;width:auto;min-height:0;border:0;border-radius:0;
+    justify-content:center;padding:0;transition:none}
+  .gate-left{clip-path:polygon(0 0,calc(50% + var(--cut)) 0,calc(50% - var(--cut)) 100%,0 100%)}
+  .gate-right{clip-path:polygon(calc(50% + var(--cut)) 0,100% 0,100% 100%,calc(50% - var(--cut)) 100%)}
+  .gate-side::before{opacity:.75;
+    background:radial-gradient(90% 80% at 30% 20%,var(--side-soft),transparent 64%)}
+  .gate-left::before{background-position:left top}
+  .gate-right::before{background:radial-gradient(90% 80% at 70% 20%,var(--side-soft),transparent 64%)}
+
+  /* 文案区：各自贴向外侧，给中缝留出呼吸 */
+  .gate-inner{width:min(400px,31vw);padding:0}
+  .gate-left .gate-inner{margin:0 auto 0 clamp(44px,6vw,86px)}
+  .gate-right .gate-inner{margin:0 clamp(44px,6vw,86px) 0 auto;text-align:right}
+  .gate-right .gate-eyebrow{justify-content:flex-end}
+  .gate-right .gate-tags{justify-content:flex-end}
+  .gate-title{font-size:clamp(34px,3.5vw,50px);line-height:1.16;margin-bottom:16px}
+  .gate-sub{font-size:14.5px;line-height:1.9;margin-bottom:18px}
+  .gate-btn{width:auto;min-width:216px;padding:16px 28px;font-size:15.5px}
+  .gate-foot{text-align:left;font-size:11px;margin-top:13px}
+  .gate-right .gate-foot{text-align:right}
+
+  /* 中缝：一条发光斜线，hover 时会往对应侧偏移 */
+  .gate-seam{display:block;position:absolute;top:-6%;bottom:-6%;left:50%;width:2px;z-index:3;
+    transform:translateX(-50%) rotate(8.6deg);pointer-events:none;
+    background:linear-gradient(180deg,transparent,rgba(255,255,255,.16) 18%,rgba(255,255,255,.16) 82%,transparent);
+    transition:transform .5s var(--ease-out),background .5s var(--ease-out)}
+  .gate-seam i{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;
+    border-radius:50%;background:#fff;opacity:.5;
+    box-shadow:0 0 16px 4px rgba(255,255,255,.22);transition:all .5s var(--ease-out)}
+
+  /* hover 一侧 = 那一侧"推开"中缝，另一侧让位 */
+  .gate:has(.gate-left:hover) .gate-seam{transform:translateX(-50%) rotate(8.6deg) translateX(26px);
+    background:linear-gradient(180deg,transparent,rgba(139,123,255,.5) 18%,rgba(139,123,255,.5) 82%,transparent)}
+  .gate:has(.gate-right:hover) .gate-seam{transform:translateX(-50%) rotate(8.6deg) translateX(-26px);
+    background:linear-gradient(180deg,transparent,rgba(55,226,200,.5) 18%,rgba(55,226,200,.5) 82%,transparent)}
+  .gate:has(.gate-left:hover) .gate-seam i{background:#b4a6ff;opacity:.95;box-shadow:0 0 22px 7px rgba(139,123,255,.45)}
+  .gate:has(.gate-right:hover) .gate-seam i{background:#7af0db;opacity:.95;box-shadow:0 0 22px 7px rgba(55,226,200,.45)}
+
+  /* 扩张：hover 的一侧把斜切推向对面，占到约 62% */
+  .gate:has(.gate-left:hover){--cut:150px}
+  .gate:has(.gate-right:hover){--cut:-150px}
+  .gate-left,.gate-right{transition:clip-path .55s var(--ease-out)}
+  /* 未被 hover 的一侧整体降一档，强化焦点 */
+  .gate:has(.gate-left:hover) .gate-right .gate-inner,
+  .gate:has(.gate-right:hover) .gate-left .gate-inner{opacity:.45;transition:opacity .45s var(--ease-out)}
+  .gate-inner{transition:opacity .45s var(--ease-out),transform .55s var(--ease-out)}
+  .gate:has(.gate-left:hover) .gate-left .gate-inner{transform:translateX(8px)}
+  .gate:has(.gate-right:hover) .gate-right .gate-inner{transform:translateX(-8px)}
+
+  /* 桌面放出完整装饰 */
+  .gate-art{opacity:1}
+  /* 左侧装饰：.gate-art 铺满整个 gate，所以百分比要相对中线算。
+     统一用 left:<50% 以内的值，确保始终落在左半区。 */
+  .gate-orbit{top:14%;bottom:auto;right:auto;left:32%;margin-left:0;
+    width:min(340px,25vw);height:min(340px,25vw);border-color:rgba(208,191,255,.13);
+    transform:rotate(-26deg) scaleY(.64);transition:transform .7s var(--ease-out)}
+  .go1{top:22%;bottom:auto;right:auto;left:38%;width:clamp(78px,6.2vw,104px);height:clamp(78px,6.2vw,104px);
+    transition:transform .7s var(--ease-out)}
+  .go2{top:40%;bottom:auto;right:auto;left:44%;width:clamp(56px,4.6vw,76px);height:clamp(56px,4.6vw,76px);
+    transition:transform .7s var(--ease-out)}
+  .gate:has(.gate-left:hover) .go1{transform:translate(14px,-8px) scale(1.05)}
+  .gate:has(.gate-left:hover) .go2{transform:translate(-10px,6px) scale(.97)}
+  .gate:has(.gate-left:hover) .gate-orbit{transform:rotate(-20deg) scaleY(.64)}
+
+  /* 气泡：桌面才显示，分别挂在两颗球附近 */
+  .gate-bubble{display:block;position:absolute;z-index:2;padding:11px 16px;
+    border:1px solid rgba(194,192,237,.2);border-radius:12px;background:rgba(24,25,37,.88);
+    color:#d5d1ed;font-size:12.5px;white-space:nowrap;box-shadow:0 10px 26px -12px #000;
+    transition:transform .6s var(--ease-out),opacity .4s var(--ease-out)}
+  .gb1{top:12%;left:33%;right:auto;bottom:auto;transform:rotate(-5deg)}
+  .gb2{top:62%;left:36%;right:auto;bottom:auto;transform:rotate(4deg)}
+  .gate:has(.gate-left:hover) .gb1{transform:rotate(-5deg) translate(-8px,-6px)}
+  .gate:has(.gate-left:hover) .gb2{transform:rotate(4deg) translate(8px,6px)}
+
+  /* 右侧装饰：两条对话气泡 + 柔光 */
+  .gate-wave{top:8%;bottom:auto;right:auto;left:52%;width:min(420px,30vw);height:min(420px,30vw);
+    background:radial-gradient(circle,rgba(55,226,200,.13),transparent 64%);
+    transition:transform .7s var(--ease-out)}
+  .gate:has(.gate-right:hover) .gate-wave{transform:scale(1.08)}
+  /* 贴中缝右侧，宽度收窄，确保不越过文案左边界 */
+  /* 压到标题下方的空带里，宽度受限，绝不越过右侧文案左边界 */
+  .gate-right .gate-art::before,.gate-right .gate-art::after{display:none}
+  .gate-chat{display:block;position:absolute;top:58%;bottom:auto;left:54%;width:min(208px,14vw)}
+  .gc{display:block;padding:11px 15px;border-radius:13px;font-size:12.5px;line-height:1.6;
+    background:rgba(24,30,38,.9);border:1px solid rgba(55,226,200,.2);color:#cfe9e3;
+    box-shadow:0 10px 26px -14px #000;transition:transform .6s var(--ease-out)}
+  .gc1{margin-bottom:9px;border-bottom-left-radius:4px}
+  .gc2{margin-left:54px;border-bottom-right-radius:4px;
+    background:rgba(55,226,200,.14);border-color:rgba(55,226,200,.38);color:#aeeee1}
+  .gate:has(.gate-right:hover) .gc1{transform:translate(-8px,-4px)}
+  .gate:has(.gate-right:hover) .gc2{transform:translate(8px,4px)}
+
+  .gate-note{margin-top:14px;font-size:10.5px}
+
+  /* 不支持 :has() 的浏览器：保底可用，只是没有联动动效 */
+  @supports not selector(:has(*)){
+    .gate-seam{transform:translateX(-50%) rotate(8.6deg)}
+  }
+}
+
+/* 中等桌面：收窄斜度与文案宽度，避免中缝压字 */
+@media (min-width:900px) and (max-width:1180px){
+  .gate{--cut:54px}
+  .gate:has(.gate-left:hover){--cut:112px}
+  .gate:has(.gate-right:hover){--cut:-112px}
+  .gate-inner{width:min(340px,34vw)}
+  .gate-left .gate-inner{margin-left:38px}
+  .gate-right .gate-inner{margin-right:38px}
+  .gate-title{font-size:clamp(28px,3vw,38px)}
+  .gate-sub{font-size:13.5px}
+  .gate-bubble,.gate-chat{display:none}
+}
+
+/* 平板竖屏：仍上下堆叠，但给装饰更多空间 */
+@media (min-width:600px) and (max-width:899px){
+  /* 平板竖屏：两卡均分可用高度，避免内容堆在上半屏、下面大片空白 */
+  #s-intro.on{display:flex;flex-direction:column;min-height:100%}
+  .gate{flex:1 1 auto;gap:16px}
+  .gate-side{flex:1 1 0;padding:30px 28px;min-height:250px}
+  .gate-inner{max-width:580px}
+  .gate-title{font-size:clamp(30px,5vw,40px)}
+  .gate-btn{width:auto;min-width:240px}
+  .gate-foot{text-align:left}
+}

@@ -408,6 +408,8 @@ function renderRound(){
   acts.innerHTML = '';
   acts.style.display = 'flex';
   $('goalTip').style.display = 'block';
+  const askBtn = $('askOpen');
+  if(askBtn) askBtn.style.display = 'flex';
 
   ACTS.forEach(a => {
     const b = document.createElement('button');
@@ -432,26 +434,33 @@ function renderDots(){
 
 function play(k){
   if(S.lock || !S.npc || !ACT_KEYS.includes(k) || S.round >= 5) return;
+  const nEl = elOf(S.npc.star);
+  let d = BASE[S.npc.att][k] + STAR_MOD[nEl][k] + mbtiMod(S.npc.mbti, k) + ROUNDS[S.round].mod[k];
+  d += Math.round((Math.random() - 0.5) * 4);
+  const meta = ACTS.find(a => a.k === k);
+  settle({ d: clamp(d, -25, 25), reply: REACT[S.npc.att][k], label: meta ? meta.n : '动作', actKey: k });
+}
+
+// 五个快捷动作和「自己说一句」共用同一套结算，保证温度、圆点、结果页口径一致。
+function settle({ d, reply, label, actKey }){
+  if(S.round >= 5) return;
   S.lock = true;
+  haptic(12);
   const acts = $('acts');
   [...acts.children].forEach(b => b.disabled = true);
   acts.style.display = 'none';
   $('goalTip').style.display = 'none';
-  haptic(12);
-
-  const nEl = elOf(S.npc.star);
-  let d = BASE[S.npc.att][k] + STAR_MOD[nEl][k] + mbtiMod(S.npc.mbti, k) + ROUNDS[S.round].mod[k];
-  d += Math.round((Math.random() - 0.5) * 4);
-  d = clamp(d, -25, 25);
+  const askBtn = $('askOpen');
+  if(askBtn) askBtn.style.display = 'none';
 
   S.temp = clamp(S.temp + d, 0, 100);
   const safe = S.temp >= 35 && S.temp <= 70;
   if(safe) S.safe++;
 
-  S.hist.push({ act: k, d: d, temp: S.temp, safe: safe });
+  S.hist.push({ act: actKey, d: d, temp: S.temp, safe: safe });
   const before = S.temp - d;
   const distance = v => v < 35 ? 35 - v : (v > 70 ? v - 70 : 0);
-  const move = { round:S.round + 1, act:k, d:d, temp:S.temp, before:before, distance:distance(S.temp) };
+  const move = { round:S.round + 1, act:actKey, label:label, reply:reply, d:d, temp:S.temp, before:before, distance:distance(S.temp) };
   // “最致命”按离安全区的距离判断，而不是简单比较正负增量。
   if(!S.worst || move.distance > S.worst.distance) S.worst = move;
   if(!S.best || move.distance < S.best.distance) S.best = move;
@@ -465,7 +474,7 @@ function play(k){
   $('reactSlot').innerHTML =
     '<div class="card react">' +
       '<p class="rtag">它 读 成</p>' +
-      '<p class="rtext">' + REACT[S.npc.att][k] + '</p>' +
+      '<p class="rtext">' + reply + '</p>' +
       '<p class="rdelta ' + cls + '"><span>关系温度</span><span class="num">' + sign + d + '</span><span>→ ' + S.temp + '</span></p>' +
       (warn ? '<p class="rwarn">' + warn + '</p>' : '') +
       '<button class="btn sm" id="btnNext" type="button">' + (S.round === 4 ? '看结果' : '继续') + '</button>' +
@@ -515,9 +524,11 @@ function finishGame(){
   }
 
   const wa = S.worst ? ACTS.find(a => a.k === S.worst.act) : null;
+  const worstName = S.worst ? (S.worst.label || (wa && wa.n) || '自己说了一句') : '';
+  const worstRead = S.worst ? (S.worst.reply || (REACT[S.npc.att] && REACT[S.npc.att][S.worst.act]) || '') : '';
   const extra = S.worst
-    ? '<div class="res-quote">最偏离安全区的一步在第 ' + S.worst.round + ' 回合：你选了「' + wa.n + '」，温度变为 ' +
-      S.worst.temp + '。它当时读成了 —— ' + REACT[S.npc.att][S.worst.act] + '</div>'
+    ? '<div class="res-quote">最偏离安全区的一步在第 ' + S.worst.round + ' 回合：你用了「' + worstName + '」，温度变为 ' +
+      S.worst.temp + '。它当时读成了 —— ' + worstRead + '</div>'
     : '';
 
   $('resStars').textContent = stars;
@@ -527,7 +538,7 @@ function finishGame(){
   $('resSafe').textContent = S.safe + '/5';
   $('resTemp').textContent = S.temp;
 
-  const bestAct = S.best ? ACTS.find(a => a.k === S.best.act).n : '—';
+  const bestAct = S.best ? (S.best.label || (ACTS.find(a => a.k === S.best.act) || {}).n || '—') : '—';
   $('resBest').textContent = bestAct;
 
   // 图鉴进度
@@ -560,11 +571,11 @@ function finishDuo(){
   lines.push(pairDesc(S.me.att, S.other.att));
   if(S.worst){
     const wa = ACTS.find(a => a.k === S.worst.act);
-    lines.push('第 ' + S.worst.round + ' 回合你选了「' + wa.n + '」，温度走到 ' + S.worst.temp + '，这是离安全区最远的一次。');
+    lines.push('第 ' + S.worst.round + ' 回合你用了「' + (S.worst.label || (wa && wa.n) || '自己说了一句') + '」，温度走到 ' + S.worst.temp + '，这是离安全区最远的一次。');
   }
   if(S.best){
     const ba = ACTS.find(a => a.k === S.best.act);
-    lines.push('但「' + ba.n + '」这一下你把温度带回了 ' + S.best.temp + ' —— 这是你们之间的直路。');
+    lines.push('但「' + (S.best.label || (ba && ba.n) || '那句话') + '」这一下你把温度带回了 ' + S.best.temp + ' —— 这是你们之间的直路。');
   }
 
   $('duoScore').textContent = sc;
@@ -848,6 +859,11 @@ function resetAll(){
 
 function boot(){
   // 事件绑定
+  // 这三个原来写成 HTML 内联 onclick，被 CSP 的 script-src 'self' 拦掉，点了没反应。
+  $('introStart').onclick = () => goto('s-star');
+  $('tabStar').onclick = () => setMode('star');
+  $('tabBirth').onclick = () => setMode('birth');
+
   $('btnStar').onclick = () => { saveName(); goto('s-mbti'); };
   $('btnMbti').onclick = () => { startQuiz(); };
   $('btnMqLink').onclick = openMq;
@@ -951,3 +967,19 @@ function runDemo(d){
 }
 
 document.addEventListener('DOMContentLoaded', boot);
+
+/* ---------------- 给「自己说一句」用的桥 ----------------
+   自由回应最终也走 settle()，所以温度、圆点、结果页、海报口径完全一致。 */
+window.CollisionBridge = {
+  ready(){ return !!S.npc && !S.lock && S.round < 5 && S.round < ROUNDS.length; },
+  snapshot(){
+    if(!S.npc) return null;
+    const round = ROUNDS[S.round] || {};
+    return { round: S.round + 1, temp: S.temp, star: S.npc.star, mbti: S.npc.mbti, att: S.npc.att, scene: round.scene || '' };
+  },
+  apply(delta, reply){
+    if(!this.ready()) return false;
+    settle({ d: clamp(Math.round(Number(delta) || 0), -12, 12), reply: String(reply || ''), label: '自己说了一句', actKey: 'custom' });
+    return true;
+  }
+};

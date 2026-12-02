@@ -2,26 +2,24 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const state = { config: null, user: null, csrf: '', entitlements: [], sessions: [], session: null, addons: [], report: null, mode: 'chat', busy: false, parsed: null, controller: null, generation: 0, paidCount: 0 };
-  let watcher = null;
+  // 开通中心是独立页面；跳转时把云托管门禁要求的 sharecode 一起带过去。
+  const shareCode = new URLSearchParams(location.search).get('sharecode') || '';
+  function withShare(href) {
+    if (!shareCode) return href;
+    try { const url = new URL(href, location.origin); url.searchParams.set('sharecode', shareCode); return `${url.pathname}${url.search}`; }
+    catch { return href; }
+  }
+  function goCenter(sessionId, addon) {
+    const href = new URL(withShare('plans.html'), location.origin);
+    if (sessionId) href.searchParams.set('session', sessionId);
+    if (addon) href.searchParams.set('addon', addon);
+    location.href = `${href.pathname}${href.search}`;
+  }
   const modes = {
     chat: { title: '试着开始一段对话', description: '参考设定与已导入记录生成 AI 角色。它不是对方本人，也无法知道对方真实想法。', label: '想对 AI 角色说的话', placeholder: '例如：今晚想一起散步，你有空吗？', action: '发送', exampleTitle: 'AI 角色的可能回应', example: '示例输入：今晚想一起散步，你有空吗？\n示例回应：我今天有点累，想早一点休息。周末再一起走走，可以吗？\n\n这是虚构的 AI 对话示例，不是对方会如何回答的预测。' },
     analyze: { title: '把依据和猜测分开看', description: '结合原句，查看可能的情绪线索、不同解释与信息缺口。分析不等于读心，也不提供准确率。', label: '想了解的片段或问题', placeholder: '例如：对方说“今天想早点休息”，可能有哪些解释？', action: '分析', exampleTitle: '同一句话，可以有多种解释', example: '示例原句：“今天想早点休息。”\n可见依据：对方明确提到休息，没有直接表达对关系的评价。\n可能解释：身体疲惫；希望独处；暂时没有精力继续聊天。\n不确定性：缺少当日经历、语气和前后文，无法判断具体原因。\n可以询问：“听起来今天有点累，想让我陪你聊聊，还是明天再说？”' },
     rehearse: { title: '给回复多留一种选择', description: '输入准备发送的话，预演不同表达的可能感受。建议由你决定是否使用，AI 不会代你发送。', label: '准备发出的回复与沟通目标', placeholder: '例如：我想表达想念，但不希望让对方感到压力。原话是…', action: '预演', exampleTitle: '表达关心，也留出空间', example: '示例草稿：“怎么又不回我？”\n温和版本：“我有点想你。你忙完有空时，我们再聊一会儿？”\n直接版本：“我会在等回复时不安，想和你商量一个彼此舒服的聊天节奏。”\n可能感受：较少指责，更清楚地表达需要。但对方如何理解仍取决于情境，无法保证结果。' }
   };
-  const previewPlans = [
-    { id: 'ai_year', name: '内置 AI 年卡', group: 'platform', source: 'platform', period: 'year', priceFen: 19900, originalFen: 29900, durationHours: 8760, maxCalls: 10000 },
-    { id: 'ai_quarter', name: '内置 AI 季卡', group: 'platform', source: 'platform', period: 'quarter', priceFen: 12900, originalFen: 19900, durationHours: 2190, maxCalls: 3000 },
-    { id: 'ai_month', name: '内置 AI 月卡', group: 'platform', source: 'platform', period: 'month', priceFen: 5900, originalFen: 9900, durationHours: 720, maxCalls: 1200 },
-    { id: 'ai_week', name: '内置 AI 周卡', group: 'platform', source: 'platform', period: 'week', priceFen: 1900, originalFen: 2900, durationHours: 168, maxCalls: 300 },
-    { id: 'key_year', name: '自设 API 年卡', group: 'byok', source: 'byok', period: 'year', priceFen: 9900, originalFen: 19900, durationHours: 8760, maxCalls: 10000 },
-    { id: 'key_quarter', name: '自设 API 季卡', group: 'byok', source: 'byok', period: 'quarter', priceFen: 4900, originalFen: 9900, durationHours: 2190, maxCalls: 3000 },
-    { id: 'key_month', name: '自设 API 月卡', group: 'byok', source: 'byok', period: 'month', priceFen: 1990, originalFen: 9900, durationHours: 720, maxCalls: 1200 },
-    { id: 'key_week', name: '自设 API 周卡', group: 'byok', source: 'byok', period: 'week', priceFen: 990, originalFen: 1900, durationHours: 168, maxCalls: 300 },
-    { id: 'trial72', name: '72 小时畅聊体验包', group: 'platform', source: 'platform', kind: 'trial', priceFen: 799, durationHours: 72, maxCalls: 200 },
-    { id: 'addon_summary', name: '关系复盘报告', group: 'addon', source: 'none', kind: 'addon', addon: 'summary', priceFen: 599 },
-    { id: 'addon_score', name: '本轮对话评分', group: 'addon', source: 'none', kind: 'addon', addon: 'score', priceFen: 200 }
-  ];
-  const previewGroups = [{ id: 'platform', label: '内置 AI' }, { id: 'byok', label: '自设 API' }, { id: 'addon', label: '按次加购' }];
   const timestamp = value => typeof value === 'number' ? value : Date.parse(value);
   const dateTime = value => Number.isFinite(timestamp(value)) ? new Date(timestamp(value)).toLocaleString('zh-CN', { hour12: false }) : '服务器未提供有效时间';
   const money = value => Number.isFinite(Number(value)) ? `¥${(Number(value) / 100).toFixed(2)}` : '金额待确认';
@@ -31,10 +29,9 @@
   function error(message) {
     let target = $('error');
     if ($('accountDialog').open) target = $('accountError');
-    if ($('plansDialog').open) target = $('plansError');
     target.textContent = message; target.hidden = !message;
   }
-  function clearErrors() { ['error', 'accountError', 'plansError'].forEach(id => { $(id).hidden = true; $(id).textContent = ''; }); }
+  function clearErrors() { ['error', 'accountError'].forEach(id => { $(id).hidden = true; $(id).textContent = ''; }); }
   function clearKey() { $('apiKey').value = ''; }
   async function api(path, { method = 'GET', body, signal } = {}) {
     const headers = { Accept: 'application/json' };
@@ -81,11 +78,14 @@
     const sessionReady = !!state.config && !!state.session && !expired();
     $('accountButton').textContent = loggedIn ? '我的账户' : '登录 / 注册';
     $('signedOut').hidden = loggedIn; $('signedIn').hidden = !loggedIn;
+    // 服务端没配 AGENT_LINK_SECRET 时不显示配对登录，避免给出一个永远失败的入口。
+    $('tabWorkbuddy').hidden = !state.config?.login?.workbuddy;
+    $('startLink').disabled = state.busy;
     $('accountName').textContent = loggedIn ? `当前账户：${state.user.username}` : '';
     $('profileFields').disabled = state.busy || !!state.session;
     $('createSession').disabled = state.busy || !loggedIn || !!state.session || !state.config;
     $('createSession').textContent = state.session ? '人物设定已固定' : '创建实验';
-    ['login', 'register', 'logout', 'refreshSessions', 'refreshOrders', 'reconnect', 'newSession'].forEach(id => { $(id).disabled = state.busy; });
+    ['login', 'register', 'logout', 'refreshSessions', 'reconnect', 'newSession'].forEach(id => { $(id).disabled = state.busy; });
     $('sessionList').disabled = state.busy || !loggedIn;
     $('deleteSession').disabled = state.busy || !state.session;
     $('importSubmit').disabled = state.busy || !sessionReady || !state.parsed || !$('importConsent').checked;
@@ -99,8 +99,7 @@
     $('model').disabled = source === 'platform'; $('model').placeholder = source === 'platform' ? '由平台配置模型' : '填写已开通的模型名称';
     $('sourceLabel').textContent = source === 'byok' ? '自带 Key' : '平台 API';
     const entitlement = activeEntitlement(source);
-    $('quota').textContent = !loggedIn ? '登录后查看可用权益' : entitlement ? `剩余 ${entitlement.remaining} 次，权益到期 ${dateTime(entitlement.expiresAt)}` : '当前来源暂无有效权益，请查看套餐。';
-    document.querySelectorAll('[data-buy]').forEach(button => { button.disabled = !canBuy(button.dataset.buy) || state.busy; });
+    $('quota').textContent = !loggedIn ? '登录后查看可用权益' : entitlement ? `剩余 ${entitlement.remaining} 次，权益到期 ${dateTime(entitlement.expiresAt)}` : '当前来源暂无有效权益，去开通中心开通后即可开始。';
     document.querySelectorAll('[data-order]').forEach(button => { button.disabled = state.busy; });
     document.querySelectorAll('[data-mode]').forEach(button => { button.disabled = !!state.controller; });
   }
@@ -118,8 +117,7 @@
   function clearAccount() {
     state.user = null; state.csrf = ''; state.entitlements = []; state.sessions = [];
     clearSessionView(); $('authForm').reset(); $('sessionList').replaceChildren(); option($('sessionList'), '', '新建一份实验');
-    $('orders').replaceChildren(node('p', '登录后查看订单。', 'help')); $('entitlements').replaceChildren();
-    $('checkout').hidden = true; $('checkoutLink').removeAttribute('href'); $('checkoutSummary').textContent = ''; updateControls();
+    renderEntitlementStrip(); updateControls();
   }
   async function refreshMe() {
     const data = await api('/auth/me');
@@ -127,7 +125,7 @@
     if (!state.user) { clearAccount(); state.csrf = data.csrfToken || ''; }
     // 服务端在返回前会主动向支付宝对账；这里把「刚补上的订单」明确告诉用户，避免以为没到账。
     if (Array.isArray(data.settled) && data.settled.length) notice(`已确认 ${data.settled.length} 笔付款，权益已开通。`);
-    renderEntitlements(); updateControls();
+    renderEntitlementStrip(); updateControls();
   }
   async function loadSessions() {
     if (!state.user) return;
@@ -148,7 +146,7 @@
     } catch (failure) {
       state.config = null; $('connection').textContent = '后端未连接：当前仅可浏览配置与静态示例，不能使用 AI 或购买。';
       throw failure;
-    } finally { renderPlans(); }
+    } finally { renderEntitlementStrip(); }
   }
   function renderSession(session, addons) {
     if (!session || !session.id || !Number.isFinite(timestamp(session.expiresAt))) throw new Error('实验数据缺少有效标识或到期时间，请刷新后重试。');
@@ -165,14 +163,13 @@
     renderMessages(); renderAddonPanel(); tick(); updateControls();
   }
   // 加购面板：未解锁先购买，已解锁则生成并展示结果。
-  const addonPlans = { score: 'addon_score', summary: 'addon_summary' };
   const addonNames = { score: '对话评分', summary: '关系复盘报告' };
   function renderAddonPanel() {
     $('addonPanel').hidden = !state.session;
     if (!state.session) { $('addonResult').hidden = true; $('addonResult').replaceChildren(); return; }
     const unlocked = key => (state.addons || []).includes(key);
-    $('scoreButton').textContent = unlocked('score') ? (state.session.score ? '查看评分' : '生成评分') : '对话评分 · ¥2';
-    $('summaryButton').textContent = unlocked('summary') ? (state.session.summary ? '查看复盘' : '生成复盘') : '关系复盘报告 · ¥5.99';
+    $('scoreButton').textContent = unlocked('score') ? (state.session.score ? '查看评分' : '生成评分') : '对话评分 · ¥2（去开通）';
+    $('summaryButton').textContent = unlocked('summary') ? (state.session.summary ? '查看复盘' : '生成复盘') : '关系复盘报告 · ¥5.99（去开通）';
     $('addonResult').replaceChildren();
     let rendered = false;
     const { score, summary } = state.session;
@@ -201,12 +198,8 @@
     if (!state.session) throw new Error('先创建或选中一份实验。');
     const unlocked = (state.addons || []).includes(kind);
     if (unlocked && state.session[kind]) { renderAddonPanel(); $('addonResult').scrollIntoView({ block: 'nearest' }); return; }
-    if (!unlocked) {
-      const plan = (state.config?.plans || previewPlans).find(item => item.id === addonPlans[kind]);
-      if (!plan) throw new Error('价目表与服务端不一致，请刷新页面后重试。');
-      await buyPlan(plan);
-      return;
-    }
+    // 付费统一在开通中心完成：这里只负责带着实验 ID 跳过去，不在聊天页里下单。
+    if (!unlocked) { goCenter(state.session.id, kind); return; }
     const body = { regenerate: !!state.session[kind] };
     if (state.session.source === 'byok') {
       const model = $('model').value.trim(), apiKey = $('apiKey').value.trim();
@@ -223,16 +216,6 @@
   }
   $('scoreButton').addEventListener('click', () => run(() => openAddon('score')));
   $('summaryButton').addEventListener('click', () => run(() => openAddon('summary')));
-  // 首页价目表也能直接下单，不必先打开套餐弹窗。
-  document.querySelectorAll('.pricing .buy').forEach(button => {
-    button.addEventListener('click', () => run(async () => {
-      if (!state.user) { $('accountDialog').showModal(); notice('先登录，再回到价目表购买。'); return; }
-      const plan = (state.config?.plans || previewPlans).find(item => item.id === button.dataset.plan);
-      if (!plan) throw new Error('价目表与服务端不一致，请刷新页面后重试。');
-      if (plan.kind === 'addon' && !state.session) throw new Error('加购要先创建或选中一份实验，在左侧「这份实验的加购」里购买。');
-      await buyPlan(plan);
-    }));
-  });
   function renderMessages() {
     $('messages').replaceChildren();
     const messages = (state.session?.messages || []).filter(message => (message.mode || 'chat') === state.mode);
@@ -304,142 +287,85 @@
     $('previewSummary').textContent = `${selection.count} 行 / ${[...selection.text].length} 字；${selection.startDate} 至 ${selection.endDate}；目标：${selection.targetSpeaker}。请逐行检查后确认。`;
     $('importConsent').checked = false; updateControls();
   }
-  function renderEntitlements() {
-    $('entitlements').replaceChildren();
-    if (!state.user) { $('entitlements').append(node('p', '登录后可查看真实权益。')); return; }
-    if (!state.entitlements.length) $('entitlements').append(node('p', '当前没有已开通权益。'));
-    state.entitlements.forEach(item => $('entitlements').append(node('p', `${item.source === 'byok' ? '自带 Key' : '平台 API'}：剩余 ${item.remaining} 次，到期 ${dateTime(item.expiresAt)}${timestamp(item.expiresAt) <= Date.now() ? '（已过期）' : ''}`)));
+  // 聊天页只显示“现在能不能用”，价目与付款都在开通中心。
+  function renderEntitlementStrip() {
+    const strip = $('entitlementStrip'), title = $('entitlementTitle'), text = $('entitlementText');
+    $('centerLink').href = withShare('plans.html');
+    if (!state.user) {
+      strip.hidden = false; title.textContent = '还没有登录';
+      text.textContent = '登录后可以查看剩余次数与到期时间；开通与付款都在「开通中心」。';
+      return;
+    }
+    strip.hidden = false;
+    if (!state.entitlements.length) {
+      title.textContent = '当前没有可用权益';
+      text.textContent = '选择一张周期卡或 72 小时体验包，开通后就能创建实验、开始对话。';
+      return;
+    }
+    const parts = state.entitlements.map(item => `${item.source === 'byok' ? '自设 API' : '内置 AI'} 剩余 ${item.remaining} 次（${dateTime(item.expiresAt)} 到期）`);
+    title.textContent = '当前权益';
+    text.textContent = parts.join('；');
   }
-  function canBuy(planId) {
-    const plan = state.config?.plans.find(item => item.id === planId);
-    if (!state.user || !state.config?.paymentReady || !plan) return false;
-    if (!Number.isInteger(plan.priceFen) || plan.priceFen <= 0) return false;
-    // 加购项绑定当前实验，且同一份实验只能解锁一次。
-    if (plan.kind === 'addon') return !!state.session?.id && !(state.addons || []).includes(plan.addon);
-    return plan.source !== 'platform' || !!state.config.platformReady || state.config.sandboxDemo === true;
-  }
-  function planMeta(plan) {
-    if (plan.kind === 'addon') return plan.addon === 'summary' ? '对当前这一份实验生效 · 不占对话次数' : '对当前这一份实验生效 · 不占对话次数';
-    const days = Math.round(plan.durationHours / 24);
-    return `${days} 天 · ${plan.maxCalls} 次对话`;
-  }
-  function renderPlans() {
-    $('paymentNotice').textContent = !state.config ? '离线方案预览：以下为价目表，当前不可购买。' : !state.config.paymentReady ? '付款暂未开放：支付宝尚未配置，当前不可付款。' : state.config.paymentMode === 'sandbox' ? '支付宝沙箱测试：这是测试支付环境，不是真实收款。' : '支付宝支付已配置。付款前请核对下方套餐。';
-    $('plans').replaceChildren();
-    const plans = state.config?.plans || previewPlans;
-    const groups = state.config?.planGroups || previewGroups;
-    groups.forEach(group => {
-      const items = plans.filter(item => (item.group || 'platform') === group.id);
-      if (!items.length) return;
-      $('plans').append(node('h3', group.label, 'plan-group'));
-      const grid = node('div', undefined, 'plan-grid');
-      items.forEach(plan => {
-        const card = node('article', undefined, 'plan');
-        const title = node('h4', plan.name); card.append(title);
-        const priceLine = node('p', money(plan.priceFen), 'price');
-        if (plan.originalFen) { const was = node('s', money(plan.originalFen)); priceLine.prepend(was); }
-        card.append(priceLine, node('p', planMeta(plan), 'help'));
-        card.append(node('p', plan.kind === 'addon'
-          ? (plan.addon === 'summary' ? '基于这段对话写复盘：有效表达、可能被误解的地方、下一步建议。' : '看这轮对话的表达质量分和逐项依据，评的是表达，不是对方的好感。')
-          : plan.source === 'byok' ? '含本站使用权益；模型费用由你向 DeepSeek 另行支付。' : '含平台模型调用额度，无需自带 Key。', 'help'));
-        const label = !state.config ? '方案预览 · 不可购买'
-          : plan.kind === 'addon' ? (!state.session ? '先选中实验' : canBuy(plan.id) ? '购买加购' : '已解锁')
-          : plan.source === 'platform' && !state.config.platformReady && state.config.sandboxDemo !== true ? '平台通道待配置'
-          : state.config.paymentReady ? '核对并购买' : '付款暂未开放';
-        const button = node('button', label);
-        button.type = 'button'; button.dataset.buy = plan.id; button.disabled = !canBuy(plan.id) || state.busy;
-        button.addEventListener('click', () => run(() => buyPlan(plan))); card.append(button); grid.append(card);
-      });
-      $('plans').append(grid);
-    });
-    renderEntitlements();
-  }
-  async function buyPlan(plan) {
-    if (!canBuy(plan.id)) throw new Error(plan.kind === 'addon' ? '加购需要先选中一份未到期的实验，且同一份实验不能重复购买。' : '当前无法购买此套餐，请检查登录、支付配置与平台状态。');
-    const scope = plan.kind === 'addon'
-      ? '只对当前这一份实验生效，不占对话次数。'
-      : `${Math.round(plan.durationHours / 24)} 天有效，${plan.maxCalls} 次成功请求；实验记录仍从创建起保留 72 小时。`;
-    const confirmed = window.confirm(`${state.config.paymentMode === 'sandbox' ? '【沙箱测试，非真实收款】\n' : ''}确认购买「${plan.name}」？\n金额 ${money(plan.priceFen)}。\n${scope}\n不自动续费，权益到期不可继续调用。${plan.source === 'byok' ? '\n模型费用由你自行支付。' : ''}`);
-    if (!confirmed) return;
-    $('checkout').hidden = true; $('checkoutLink').removeAttribute('href');
-    const data = await api('/orders', { method: 'POST', body: plan.kind === 'addon' ? { planId: plan.id, sessionId: state.session.id } : { planId: plan.id } });
-    if (!data.order?.id) throw new Error('服务没有返回有效订单，请刷新订单查看，勿重复下单。');
-    if (data.order.amountFen !== plan.priceFen) throw new Error('服务器订单金额与确认金额不一致，已阻止付款。请刷新套餐和订单后核对。');
-    let url;
-    try { url = new URL(data.checkoutUrl); } catch { throw new Error('订单已创建，但支付地址无效。请刷新订单查看。'); }
-    const allowed = ['openapi.alipay.com', 'openapi-sandbox.dl.alipaydev.com'];
-    if (url.protocol !== 'https:' || !allowed.includes(url.hostname) || url.username || url.password || (url.port && url.port !== '443')) throw new Error('支付地址不属于允许的支付宝官方 HTTPS 网关，已阻止跳转。请联系网站运营者。');
-    if ((state.config.paymentMode === 'sandbox') !== (url.hostname === 'openapi-sandbox.dl.alipaydev.com')) throw new Error('支付地址与当前正式/沙箱环境不一致，已阻止跳转。');
-    if (!$('plansDialog').open) { renderPlans(); $('plansDialog').showModal(); }
-    $('checkoutSummary').textContent = `订单 ${data.order.id}，金额 ${money(data.order.amountFen)}。${state.config.paymentMode === 'sandbox' ? '当前为沙箱测试。' : ''}`;
-    $('checkoutLink').href = url.href; $('checkout').hidden = false;
-    await loadOrders();
-    // 支付标签页打开后就开始对账轮询：用户付完切回来，权益已经是最新的。
-    watchPayment();
-  }
-  async function loadOrders() {
-    if (!state.user) return;
-    const data = await api('/orders'); $('orders').replaceChildren();
-    const orders = Array.isArray(data.orders) ? data.orders : [];
-    state.paidCount = orders.filter(order => order.status === 'paid').length;
-    if (!orders.length) $('orders').append(node('p', '暂无订单。', 'help'));
-    if (orders.some(order => order.status === 'pending')) watchPayment();
-    orders.forEach(order => {
-      const item = node('article'); const status = order.status === 'paid' ? '已支付（服务器确认）' : `未开通，订单状态：${order.status || '未知'}`;
-      item.append(node('p', `${order.id} / ${money(order.amountFen)}`), node('p', status));
-      if (order.status !== 'pending') { $('orders').append(item); return; }
-      const check = node('button', '我已付款，立即核对'); check.type = 'button'; check.dataset.order = order.id;
-      check.addEventListener('click', () => run(async () => {
-        const result = await api(`/orders/${encodeURIComponent(order.id)}/verify`, { method: 'POST', body: {} });
-        notice(result.order?.status === 'paid' ? '支付宝已确认收款，权益已开通。' : `还没有查到付款成功：${verifyText(result.verify, result.order?.status)}`);
-        await refreshMe(); await loadOrders(); renderPlans();
-      })); item.append(check); $('orders').append(item);
-    });
-  }
-  // 支付宝同步回跳可能打不开（云托管门禁），所以由页面主动向服务端确认，直到权益入账为止。
-  function watchPayment() {
-    if (watcher || !state.user) return;
-    let rounds = 0; const baseline = state.paidCount || 0;
-    watcher = setInterval(async () => {
-      rounds += 1;
-      if (rounds > 50 || !state.user) { stopWatch(); return; }
-      try {
-        await refreshMe(); await loadOrders();
-        if ((state.paidCount || 0) > baseline) { stopWatch(); notice('已确认到账，权益已开通，可以开始新实验了。'); renderPlans(); }
-      } catch { /* 网络抖动不打断，下一轮继续。 */ }
-    }, 6000);
-    $('plansDialog').addEventListener('close', stopWatch, { once: true });
-  }
-  function stopWatch() { if (watcher) { clearInterval(watcher); watcher = null; } }
-  function verifyText(code, status) {
-    if (status === 'paid') return '已完成';
-    const map = {
-      not_configured: '支付通道未配置，暂时无法自动核对，请联系运营者。',
-      no_response: '支付宝没有返回结果，请稍后再试。',
-      query_failed: '查询支付宝失败，请稍后再试。',
-      sign_error: '支付通道的密钥配置有误（响应验签不通过），已阻止入账，请联系运营者修复支付宝公钥。',
-      order_mismatch: '支付宝返回的订单号与本地订单不一致，已拒绝入账。',
-      amount_mismatch: '支付宝返回的金额与订单金额不一致，已拒绝入账。',
-      trade_no_invalid: '支付宝返回的交易号格式异常，已拒绝入账。',
-      trade_WAIT_BUYER_PAY: '支付宝那边显示「等待付款」，请先完成付款。',
-      trade_TRADE_CLOSED: '这笔交易已关闭（超时或已取消），请重新下单。'
-    };
-    if (map[code]) return map[code];
-    if (String(code || '').startsWith('gateway_ACQ.TRADE_NOT_EXIST')) return '支付宝查不到这笔交易，可能还没有真正付款。';
-    if (String(code || '').startsWith('gateway_')) return `支付宝返回异常（${String(code).slice(8)}），请稍后再试。`;
-    return '服务端尚未确认收款。付款结果以支付宝返回的订单状态为准。';
-  }
+
   const stars = ['白羊座', '金牛座', '双子座', '巨蟹座', '狮子座', '处女座', '天秤座', '天蝎座', '射手座', '摩羯座', '水瓶座', '双鱼座'];
   const mbtis = ['未知', 'INTJ', 'INTP', 'ENTJ', 'ENTP', 'INFJ', 'INFP', 'ENFJ', 'ENFP', 'ISTJ', 'ISFJ', 'ESTJ', 'ESFJ', 'ISTP', 'ISFP', 'ESTP', 'ESFP'];
   ['me', 'partner'].forEach(person => { option($(person + 'Star'), '', '请选择'); stars.forEach(star => option($(person + 'Star'), star, star)); mbtis.forEach(mbti => option($(person + 'Mbti'), mbti, mbti === '未知' ? '不确定' : mbti)); });
-  try { const saved = localStorage.getItem('love-lab-theme'); if (['light', 'dark', 'system'].includes(saved)) $('theme').value = saved; } catch { /* 存储受限时继续使用系统主题。 */ }
-  function applyTheme() { const theme = $('theme').value; if (theme === 'system') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = theme; }
+  try { const saved = localStorage.getItem('love-lab-theme'); if (saved === 'light' || saved === 'dark') $('theme').value = saved; } catch { /* 存储受限时用默认深色。 */ }
+  function applyTheme() { document.documentElement.dataset.theme = $('theme').value === 'light' ? 'light' : 'dark'; }
   applyTheme(); $('theme').addEventListener('change', () => { applyTheme(); try { localStorage.setItem('love-lab-theme', $('theme').value); } catch { /* 外观偏好不影响使用。 */ } });
   if (matchMedia('(max-width: 767px)').matches) $('settingsDetails').open = false;
   $('accountButton').addEventListener('click', () => { clearErrors(); $('accountDialog').showModal(); });
-  $('plansButton').addEventListener('click', () => { clearErrors(); renderPlans(); $('plansDialog').showModal(); if (state.user) run(loadOrders); });
+  $('plansButton').href = withShare('plans.html');
   document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => $(button.dataset.close).close()));
-  $('accountDialog').addEventListener('close', () => { $('password').value = ''; });
+  $('accountDialog').addEventListener('close', () => { $('password').value = ''; clearLink(); });
+  // WorkBuddy 配对登录：浏览器出码 → 用户在 WorkBuddy 对话里发一句话 → 助手确认 → 本页轮询领取登录态。
+  // 密码账号与配对账号共用同一个会话 cookie，登录后行为完全一致。
+  function switchTab(which) {
+    const isPassword = which !== 'workbuddy';
+    $('tabPassword').setAttribute('aria-selected', String(isPassword));
+    $('tabWorkbuddy').setAttribute('aria-selected', String(!isPassword));
+    $('passwordPanel').hidden = !isPassword;
+    $('workbuddyPanel').hidden = isPassword;
+    if (!isPassword) clearLink();
+  }
+  let linkTimer = null, linkDeadline = 0;
+  function clearLink() {
+    clearInterval(linkTimer); linkTimer = null;
+    $('linkBox').hidden = true; $('linkCode').textContent = '------'; $('linkCommand').textContent = '';
+    $('linkState').textContent = '等待 WorkBuddy 确认…';
+  }
+  async function startLink() {
+    if (!state.csrf) { const anonymous = await api('/auth/me'); state.csrf = anonymous.csrfToken || ''; }
+    const data = await api('/auth/link/start', { method: 'POST', body: {} });
+    if (!data.code || !data.pollToken) throw new Error('没有拿到配对码，请稍后再试。');
+    $('linkBox').hidden = false;
+    $('linkCode').textContent = data.code;
+    $('linkCommand').textContent = data.command || `登录恋爱实验室：${data.code}`;
+    $('linkState').textContent = '等待 WorkBuddy 确认…（10 分钟内有效）';
+    linkDeadline = timestamp(data.expiresAt) || Date.now() + 600000;
+    clearInterval(linkTimer);
+    linkTimer = setInterval(async () => {
+      if (Date.now() > linkDeadline) { clearInterval(linkTimer); $('linkState').textContent = '配对码已过期，请重新生成。'; return; }
+      try {
+        const result = await api('/auth/link/poll', { method: 'POST', body: { code: data.code, pollToken: data.pollToken } });
+        if (!result.done) return;
+        clearInterval(linkTimer);
+        if (result.already) { $('linkState').textContent = '这个配对码已经被使用过，请重新生成。'; return; }
+        clearLink(); $('accountDialog').close();
+        await refreshMe(); await loadSessions(); renderEntitlementStrip(); updateControls();
+        notice('已用 WorkBuddy 账号登录。');
+      } catch { /* 单次轮询失败继续等下一轮。 */ }
+    }, 2500);
+  }
+  $('tabPassword').addEventListener('click', () => switchTab('password'));
+  $('tabWorkbuddy').addEventListener('click', () => switchTab('workbuddy'));
+  $('startLink').addEventListener('click', () => run(startLink));
+  $('cancelLink').addEventListener('click', () => clearLink());
+  $('copyCommand').addEventListener('click', () => run(async () => {
+    const value = $('linkCommand').textContent;
+    try { await navigator.clipboard.writeText(value); notice('指令已复制，把它发给 WorkBuddy 助手即可。'); }
+    catch { throw new Error(`无法访问剪贴板，请手动复制：${value}`); }
+  }));
   $('authForm').addEventListener('submit', event => {
     event.preventDefault();
     const action = event.submitter?.value === 'register' ? 'register' : 'login';
@@ -449,7 +375,7 @@
       clearAccount(); state.user = data.user; state.csrf = data.csrfToken || '';
       if (!state.user || !state.csrf) throw new Error('登录响应不完整，请重新登录。');
       $('accountDialog').close(); notice(action === 'register' ? '账户已创建并登录。请妥善保管密码，暂不提供找回。' : '已登录。');
-      await refreshMe(); await loadSessions(); renderPlans();
+      await refreshMe(); await loadSessions(); renderEntitlementStrip();
     });
   });
   $('logout').addEventListener('click', () => run(async () => {
@@ -463,7 +389,6 @@
     if (state.session) { const data = await api(`/sessions/${encodeURIComponent(state.session.id)}`); renderSession(data.session, data.addons); }
     notice('已刷新服务器记录与权益。');
   }));
-  $('refreshOrders').addEventListener('click', () => run(async () => { await refreshMe(); await loadOrders(); renderPlans(); }));
   $('newSession').addEventListener('click', () => { if (state.busy) return; clearSessionView(); updateControls(); notice('可以填写新的人物设定；原实验仍按创建时起 72 小时保留，可从列表重新打开。'); });
   $('source').addEventListener('change', () => { clearKey(); updateControls(); });
   $('sessionList').addEventListener('change', () => {
@@ -566,5 +491,5 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) clearKey(); else tick(); });
   window.addEventListener('pagehide', () => { state.controller?.abort(); clearAccount(); clearErrors(); notice(''); });
   window.addEventListener('pageshow', event => { if (event.persisted) run(connect); });
-  setMode('chat'); renderPlans(); setInterval(tick, 1000); run(connect);
+  setMode('chat'); renderEntitlementStrip(); setInterval(tick, 1000); run(connect);
 })();

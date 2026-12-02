@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>恋爱实验室 · 用真实聊天记录练习怎么说话</title>
+<title>恋爱实验室 · 星座撞一下 × 恋爱实验室</title>
 <meta name="description" content="恋爱实验室是一个 AI 沟通练习工具。导入最多 3 天聊天记录，练习表达方式、分析对话里可能的情绪信号、预演几种说法。72 小时后自动删除记录。">
 <meta name="keywords" content="AI 沟通练习,聊天记录分析,恋爱实验室,星座撞一下,MBTI 沟通,表达方式练习">
 <meta name="author" content="Chenking">
 <link rel="canonical" href="https://chenking-maker.github.io/xingzuo-zhuangyixia/lab.html">
 <meta property="og:type" content="website">
-<meta property="og:title" content="恋爱实验室 · 用真实聊天记录练习怎么说话">
+<meta property="og:title" content="恋爱实验室 · 星座撞一下 × 恋爱实验室">
 <meta property="og:description" content="导入最多 3 天聊天记录，练习表达、分析情绪信号、预演几种说法。记录 72 小时自动删除。">
 <meta property="og:url" content="https://chenking-maker.github.io/xingzuo-zhuangyixia/lab.html">
 <meta name="twitter:card" content="summary_large_image">
@@ -114,7 +114,7 @@
   --a1:#8b7bff;
   --a2:#37e2c8;
   --a3:#ff6b9d;
-  --max:1080px;
+  --max:1120px;
 }
 html{scroll-behavior:smooth}
 body{
@@ -144,6 +144,7 @@ header{position:relative;z-index:2;border-bottom:1px solid var(--line)}
 .nav{display:flex;align-items:center;justify-content:space-between;gap:16px;height:68px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:.02em;color:var(--ink);text-decoration:none;font-size:15px}
 .brand .dot{width:8px;height:8px;border-radius:50%;background:var(--a1);box-shadow:0 0 12px var(--a1)}
+.brand .brand-x{font-style:normal;font-weight:300;color:var(--a1);opacity:.75;margin:0 8px;font-size:13px;vertical-align:1px}
 .nav-links{display:flex;align-items:center;gap:22px}
 .nav-links a{color:var(--muted);text-decoration:none;font-size:13.5px;transition:color .2s}
 .nav-links a:hover{color:var(--ink)}
@@ -158,15 +159,15 @@ header{position:relative;z-index:2;border-bottom:1px solid var(--line)}
 }
 .kicker i{width:5px;height:5px;border-radius:50%;background:var(--a2);display:block}
 h1{
-  font-size:clamp(27px,5.4vw,58px);
-  line-height:1.22;
+  font-size:clamp(27px,4.2vw,44px);
+  line-height:1.24;
   letter-spacing:-.02em;
   font-weight:700;
-  margin:0 0 24px;
-  max-width:16em;
+  margin:0 0 22px;
+  max-width:13em;
 }
 h1 em{font-style:normal;color:var(--a1)}
-.lead{font-size:clamp(15px,1.5vw,17.5px);color:var(--muted);max-width:36em;margin:0 0 40px;line-height:1.85}
+.lead{font-size:clamp(15px,1.5vw,17px);color:var(--muted);max-width:34em;margin:0 0 34px;line-height:1.85}
 .cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:26px}
 .btn{
   display:inline-flex;align-items:center;gap:10px;
@@ -185,6 +186,44 @@ h1 em{font-style:normal;color:var(--a1)}
 .btn-ghost{border-color:var(--line-2);color:var(--muted);background:rgba(255,255,255,.03)}
 .btn-ghost:hover{color:var(--ink);border-color:rgba(255,255,255,.3)}
 .micro{font-size:12.5px;color:var(--faint);line-height:1.7}
+
+/* ---------- hero 双栏：右侧放「对话预演」示意卡，填掉宽屏空白 ---------- */
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);gap:clamp(32px,5vw,68px);align-items:center}
+.hero-copy{min-width:0}
+.hero-visual{position:relative;min-width:0}
+.hv-glow{position:absolute;inset:-14% 0 -16% 0;pointer-events:none;
+  background:
+    radial-gradient(closest-side at 58% 38%,rgba(139,123,255,.30),transparent 72%),
+    radial-gradient(closest-side at 84% 82%,rgba(55,226,200,.16),transparent 74%);
+  filter:blur(14px)}
+.hv-card{position:relative;border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:18px 18px 16px;
+  background:linear-gradient(158deg,rgba(25,26,43,.97),rgba(9,9,16,.99));
+  box-shadow:0 44px 90px -54px #000,inset 0 1px 0 rgba(255,255,255,.07)}
+.hv-head{display:flex;align-items:center;gap:9px;padding-bottom:14px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+.hv-head b{color:var(--ink);font-size:12.5px;font-weight:600}
+.hv-head em{margin-left:auto;font-style:normal;font-size:10.5px;letter-spacing:.1em;color:var(--a2);border:1px solid rgba(55,226,200,.32);border-radius:999px;padding:2px 9px}
+.hv-dot{width:6px;height:6px;border-radius:50%;background:var(--a2);box-shadow:0 0 10px var(--a2)}
+.hv-body{display:flex;flex-direction:column;gap:10px;padding:16px 0 14px}
+.hv-msg{max-width:90%;border-radius:14px;padding:10px 13px;font-size:13px;line-height:1.65}
+.hv-msg s{display:block;text-decoration:none;font-size:10px;letter-spacing:.08em;color:var(--faint);margin-bottom:5px}
+.hv-msg p{margin:0;color:#dedbea;font-size:13px;line-height:1.65}
+.hv-msg.them{align-self:flex-start;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);border-top-left-radius:4px}
+.hv-msg.me{align-self:flex-end;background:linear-gradient(135deg,rgba(139,123,255,.30),rgba(111,92,255,.15));border:1px solid rgba(139,123,255,.42);border-top-right-radius:4px}
+.hv-msg.alt{align-self:flex-start;border:1px dashed rgba(55,226,200,.34);background:rgba(55,226,200,.055)}
+.hv-msg.alt p{color:#bfeee6}
+.hv-foot{display:flex;flex-wrap:wrap;gap:6px;padding-top:13px;border-top:1px solid var(--line)}
+.hv-foot span{font-size:10.5px;color:var(--faint);border:1px solid rgba(255,255,255,.09);border-radius:999px;padding:3px 9px}
+.hv-chip{position:absolute;font-size:11px;color:#e6e2f7;border:1px solid rgba(255,255,255,.14);background:#15141f;border-radius:10px;padding:7px 11px;box-shadow:0 14px 32px -20px #000;white-space:nowrap}
+.hv-chip.c1{top:-36px;right:8px;transform:rotate(2.5deg)}
+.hv-chip.c2{bottom:-38px;left:8px;transform:rotate(-2deg);color:#bfeee6;border-color:rgba(55,226,200,.3)}
+@media (max-width:900px){
+  .hero-grid{grid-template-columns:minmax(0,1fr);gap:44px}
+  .hero-visual{width:100%;max-width:430px;margin:0 auto}
+  h1 br{display:none}
+  h1{max-width:20em}
+  .hv-chip{display:none}
+  .hv-chip{display:none}
+}
 
 /* ---------- section ---------- */
 section{padding:76px 0;border-top:1px solid var(--line)}
@@ -329,7 +368,7 @@ footer a:hover{color:var(--muted)}
 
 <header>
   <div class="wrap nav">
-    <a class="brand" href="index.html"><span class="dot"></span>星座撞一下</a>
+    <a class="brand" href="index.html"><span class="dot"></span>星座撞一下<i class="brand-x" aria-hidden="true">×</i>恋爱实验室</a>
     <nav class="nav-links">
       <a href="#what">它做什么</a>
       <a href="#how">怎么用</a>
@@ -344,20 +383,39 @@ footer a:hover{color:var(--muted)}
 <main class="wrap">
 
   <div class="hero">
-    <div class="kicker"><i></i>AI 沟通练习工具</div>
-    <h1>把你说不出口的那句话，<br>先在<em>这里练一遍</em>。</h1>
-    <p class="lead">
-      恋爱实验室读取你导出的聊天记录（最多 3 天），提取你和对方各自的表达习惯。
-      你可以在这里练习怎么回应、看对方的话有哪几种解释、把想说的几种说法都过一遍。
-      它不是算命工具，也不会告诉你「他到底喜不喜欢你」——那件事只有问本人才能知道。
-    </p>
-    <div class="cta-row">
-      <a class="btn btn-primary" href="https://love-lab-84336.app.workbuddy.host/?sharecode=DK76XQTPRG" target="_blank" rel="noopener">
-        进入实验室 <span>→</span>
-      </a>
-      <a class="btn btn-ghost" href="#what">先看它做什么</a>
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <div class="kicker"><i></i>AI 沟通练习工具</div>
+        <h1>把你说不出口的那句话，<br>先在<em>这里练一遍</em>。</h1>
+        <p class="lead">
+          恋爱实验室读取你导出的聊天记录（最多 3 天），提取你和对方各自的表达习惯。
+          你可以在这里练习怎么回应、看对方的话有哪几种解释、把想说的几种说法都过一遍。
+          它不是算命工具，也不会告诉你「他到底喜不喜欢你」——那件事只有问本人才能知道。
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://love-lab-84336.app.workbuddy.host/?sharecode=DK76XQTPRG" target="_blank" rel="noopener">
+            进入实验室 <span>→</span>
+          </a>
+          <a class="btn btn-ghost" href="#what">先看它做什么</a>
+        </div>
+        <p class="micro">周卡 ¥19 起 · 不自动续费 · 记录 72 小时后自动删除</p>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="hv-glow"></div>
+        <div class="hv-card">
+          <div class="hv-head"><span class="hv-dot"></span><b>模拟对话练习</b><em>72h</em></div>
+          <div class="hv-body">
+            <div class="hv-msg them"><s>对方</s><p>这周有点忙，晚点再聊。</p></div>
+            <div class="hv-msg me"><s>你 · 预演</s><p>好，等你忙完。周六我留了时间，你想吃什么？</p></div>
+            <div class="hv-msg alt"><s>换一种说法</s><p>那我不打扰你，忙完记得说一声。</p></div>
+          </div>
+          <div class="hv-foot"><span>3 种说法</span><span>情绪信号 ×4</span><span>不预测心意</span></div>
+        </div>
+        <div class="hv-chip c1">这句话还能怎么说？</div>
+        <div class="hv-chip c2">记录 72 小时后删除</div>
+      </div>
     </div>
-    <p class="micro">周卡 ¥19 起 · 不自动续费 · 记录 72 小时后自动删除</p>
   </div>
 
   <section id="what">
@@ -459,26 +517,26 @@ footer a:hover{color:var(--muted)}
         <div class="p-row is-hot">
           <span class="p-name">年卡<em>最划算</em></span>
           <span class="p-money"><s>¥299</s>¥199</span>
-          <span class="p-meta">365 天 · 10000 次对话 · 约 ¥0.55/天</span>
-          <a class="p-buy" href="lab-checkout.html?plan=ai_year">购买年卡</a>
+          <span class="p-meta">365 天 · 8888 次对话 · 约 ¥0.55/天</span>
+          <a class="p-buy" href="plans.html?plan=ai_year">购买年卡</a>
         </div>
         <div class="p-row">
           <span class="p-name">季卡</span>
           <span class="p-money"><s>¥199</s>¥129</span>
           <span class="p-meta">90 天 · 3000 次对话 · 约 ¥1.43/天</span>
-          <a class="p-buy" href="lab-checkout.html?plan=ai_quarter">购买季卡</a>
+          <a class="p-buy" href="plans.html?plan=ai_quarter">购买季卡</a>
         </div>
         <div class="p-row">
           <span class="p-name">月卡</span>
           <span class="p-money"><s>¥99</s>¥59</span>
-          <span class="p-meta">30 天 · 1200 次对话 · 约 ¥1.97/天</span>
-          <a class="p-buy" href="lab-checkout.html?plan=ai_month">购买月卡</a>
+          <span class="p-meta">30 天 · 1000 次对话 · 约 ¥1.97/天</span>
+          <a class="p-buy" href="plans.html?plan=ai_month">购买月卡</a>
         </div>
         <div class="p-row">
           <span class="p-name">周卡</span>
           <span class="p-money"><s>¥29</s>¥19</span>
           <span class="p-meta">7 天 · 300 次对话 · 约 ¥2.71/天</span>
-          <a class="p-buy" href="lab-checkout.html?plan=ai_week">购买周卡</a>
+          <a class="p-buy" href="plans.html?plan=ai_week">购买周卡</a>
         </div>
       </div>
     </div>
@@ -489,26 +547,26 @@ footer a:hover{color:var(--muted)}
         <div class="p-row is-hot">
           <span class="p-name">年卡<em>最划算</em></span>
           <span class="p-money"><s>¥199</s>¥99</span>
-          <span class="p-meta">365 天 · 10000 次对话 · 约 ¥0.27/天</span>
-          <a class="p-buy" href="lab-checkout.html?plan=key_year">购买年卡</a>
+          <span class="p-meta">365 天 · 8888 次对话 · 约 ¥0.27/天</span>
+          <a class="p-buy" href="plans.html?plan=key_year">购买年卡</a>
         </div>
         <div class="p-row">
           <span class="p-name">季卡</span>
           <span class="p-money"><s>¥99</s>¥49</span>
           <span class="p-meta">90 天 · 3000 次对话 · 约 ¥0.54/天</span>
-          <a class="p-buy" href="lab-checkout.html?plan=key_quarter">购买季卡</a>
+          <a class="p-buy" href="plans.html?plan=key_quarter">购买季卡</a>
         </div>
         <div class="p-row">
           <span class="p-name">月卡</span>
           <span class="p-money"><s>¥99</s>¥19.9</span>
-          <span class="p-meta">30 天 · 1200 次对话 · 约 ¥0.66/天</span>
-          <a class="p-buy" href="lab-checkout.html?plan=key_month">购买月卡</a>
+          <span class="p-meta">30 天 · 1000 次对话 · 约 ¥0.66/天</span>
+          <a class="p-buy" href="plans.html?plan=key_month">购买月卡</a>
         </div>
         <div class="p-row">
           <span class="p-name">周卡</span>
           <span class="p-money"><s>¥19</s>¥9.9</span>
           <span class="p-meta">7 天 · 300 次对话 · 约 ¥1.41/天</span>
-          <a class="p-buy" href="lab-checkout.html?plan=key_week">购买周卡</a>
+          <a class="p-buy" href="plans.html?plan=key_week">购买周卡</a>
         </div>
       </div>
     </div>
@@ -519,20 +577,20 @@ footer a:hover{color:var(--muted)}
         <div class="p-row">
           <span class="p-name">72 小时畅聊体验包</span>
           <span class="p-money">¥7.99</span>
-          <span class="p-meta">建 1 份实验 · 最多 3 个连续日历日的记录 · 三种模式都能用 · 72 小时后自动失效</span>
-          <a class="p-buy" href="lab-checkout.html?plan=trial72">购买</a>
+          <span class="p-meta">建 1 份实验 · 120 次对话 · 最多 3 个连续日历日的记录 · 三种模式都能用 · 72 小时后自动失效</span>
+          <a class="p-buy" href="plans.html?plan=trial72">购买</a>
         </div>
         <div class="p-row">
           <span class="p-name">关系复盘报告</span>
           <span class="p-money">¥5.99</span>
           <span class="p-meta">聊完生成总结与建议：哪些话有效、哪些可能被误解、下一步怎么做</span>
-          <a class="p-buy" href="lab-checkout.html?plan=addon_summary">购买</a>
+          <a class="p-buy" href="plans.html?plan=addon_summary">购买</a>
         </div>
         <div class="p-row">
           <span class="p-name">对话评分</span>
           <span class="p-money">¥2</span>
           <span class="p-meta">看这轮对话的表达质量分与逐项依据（评的是表达，不是对方的好感）</span>
-          <a class="p-buy" href="lab-checkout.html?plan=addon_score">购买</a>
+          <a class="p-buy" href="plans.html?plan=addon_score">购买</a>
         </div>
       </div>
     </div>

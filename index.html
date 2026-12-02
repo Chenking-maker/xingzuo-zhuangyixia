@@ -5,15 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#05050a">
 <meta name="description" content="星座 × MBTI × 依恋类型，三层错位的关系实验。5 回合，看你把关系撞成什么样。">
-<title>星座撞一下 · 三层错位实验</title>
+<title>星座撞一下 × 恋爱实验室 · 三层错位与沟通练习</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2305050a'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%238b7bff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/game.css">
 </head>
 <body data-screen="s-intro">
 <a class="skip-link" href="#app">跳到游戏内容</a>
 <header class="site-header">
-  <a class="brand" href="./" aria-label="星座撞一下首页"><span class="brand-mark" aria-hidden="true">✳</span><span>星座撞一下<small>PERSONALITY COLLISION LAB</small></span></a>
-  <div class="header-right"><span class="edition">一场关于「我们」的关系实验</span><details class="help-menu"><summary>玩法说明 <span aria-hidden="true">＋</span></summary><div><b>不必猜对，试着读懂。</b><p>选择星座和人格倾向，完成依恋问答，获得你的三层角色。</p><p>在 5 个情境中选择动作，让关系温度尽量停在 35–70。结束后查看报告，或邀请朋友来撞一下。</p><small>自评与配对仅用于游戏，不是心理诊断，也不预测真实关系。</small></div></details></div>
+  <a class="brand" href="./" aria-label="星座撞一下 × 恋爱实验室 首页"><span class="brand-mark" aria-hidden="true">✳</span><span class="brand-name">星座撞一下<i class="brand-x" aria-hidden="true">×</i>恋爱实验室<small>COLLISION × LOVE LAB</small></span></a>
+  <div class="header-right"><a class="header-lab" href="lab.html">进入恋爱实验室 <span aria-hidden="true">→</span></a><span class="edition">一场关于「我们」的关系实验</span><details class="help-menu"><summary>玩法说明 <span aria-hidden="true">＋</span></summary><div><b>不必猜对，试着读懂。</b><p>选择星座和人格倾向，完成依恋问答，获得你的三层角色。</p><p>在 5 个情境中选择动作，让关系温度尽量停在 35–70。结束后查看报告，或邀请朋友来撞一下。</p><small>自评与配对仅用于游戏，不是心理诊断，也不预测真实关系。</small></div></details></div>
 </header>
 <aside class="desktop-rail" aria-label="实验进度">
   <p class="rail-eyebrow">YOUR COLLISION JOURNEY</p>
@@ -31,29 +32,51 @@
 
 <main id="app" tabindex="-1">
 
-  <!-- ============ 开场 ============ -->
+  <!-- ============ 开场：双入口斜切 ============ -->
   <section class="screen on" id="s-intro">
-    <div class="center intro-composition">
-      <div class="hero" aria-hidden="true">
-        <div class="orbital-ring ring-two"></div><div class="orbital-ring ring-three"></div>
-        <span class="orbit-label label-one">靠近一点？</span><span class="orbit-label label-two">给我一点空间。</span>
-        <span class="orbit-caption">TWO WORLDS. ONE COLLISION.</span>
-        <div class="orbit"></div>
-        <div class="orb o1"></div>
-        <div class="orb o2"></div>
-        <div class="flash"></div>
+    <div class="gate" id="gate">
+      <!-- 斜切分隔线：纯装饰，真正的分区靠两侧 clip-path -->
+      <div class="gate-seam" aria-hidden="true"><i></i></div>
+
+      <!-- 左：星座撞一下 -->
+      <div class="gate-side gate-left" data-side="play">
+        <div class="gate-art" aria-hidden="true">
+          <div class="gate-orbit"></div>
+          <div class="gate-orb go1"></div>
+          <div class="gate-orb go2"></div>
+          <span class="gate-bubble gb1">靠近一点？</span>
+          <span class="gate-bubble gb2">给我一点空间。</span>
+        </div>
+        <div class="gate-inner">
+          <p class="gate-eyebrow"><span class="live-dot"></span>星座 × MBTI × 依恋</p>
+          <h1 class="gate-title">有些人，<br>要<span class="grad">撞一下</span><br>才读得懂。</h1>
+          <p class="gate-sub">带着你的三层人格，走进五个关系瞬间，看看你们会擦出火花，还是刚好错过。</p>
+          <ul class="gate-tags"><li>星座</li><li>MBTI</li><li>依恋</li><li>5 回合</li></ul>
+          <button class="gate-btn" type="button" id="introStart">开启我的碰撞 <span aria-hidden="true">↗</span></button>
+          <p class="gate-foot">免费 · 无需注册 · 约 3 分钟</p>
+        </div>
       </div>
-      <p class="kicker"><span class="live-dot"></span>星座 × MBTI × 依恋 · 关系实验室</p>
-      <h1>有些人，<br>要<span class="grad">撞一下</span><br>才读得懂。</h1>
-      <p class="sub">你的靠近，TA 却读成了压力？<br>带着你的三层人格，走进五个关系瞬间。<br>看看这次，你们会擦出火花，还是刚好错过。</p>
-      <div class="layer-row">
-        <span>星座</span><span>MBTI</span><span>依恋</span><span>5 回合</span>
-      </div>
+
+      <!-- 右：恋爱实验室 -->
+      <a class="gate-side gate-right" data-side="lab" href="lab.html">
+        <div class="gate-art" aria-hidden="true">
+          <div class="gate-wave"></div>
+          <div class="gate-chat">
+            <span class="gc gc1">这句话我该怎么说？</span>
+            <span class="gc gc2">先试说一遍。</span>
+          </div>
+        </div>
+        <div class="gate-inner">
+          <p class="gate-eyebrow"><span class="live-dot alt"></span>AI 沟通练习</p>
+          <h2 class="gate-title">说不出口的话，<br>先在<span class="grad alt">这里练一遍</span>。</h2>
+          <p class="gate-sub">导入聊天记录，练习怎么回应、看对方的话有哪几种解释、把想说的说法都过一遍。</p>
+          <ul class="gate-tags alt"><li>对话模拟</li><li>情绪信号</li><li>回复预演</li></ul>
+          <span class="gate-btn ghost">进入实验室 <span aria-hidden="true">→</span></span>
+          <p class="gate-foot">周卡 ¥19 起 · 记录 72 小时自动删除</p>
+        </div>
+      </a>
     </div>
-    <div class="intro-action"><button class="btn" type="button" onclick="goto('s-star')">开启我的碰撞 <span aria-hidden="true">↗</span></button><span>无需注册 · 随时开始</span></div>
-    <a class="love-lab-entry" href="lab.html">恋爱实验室 · AI 聊天、心情分析与回复预演</a>
-    <div class="intro-features"><article><span>01 / PERSONALITY</span><h3>不止一个标签</h3><p>星座、人格与依恋，组成你的三层角色。</p></article><article><span>02 / CHOICES</span><h3>每一步都有回声</h3><p>五种动作，五个情境，观察关系的温度。</p></article><article><span>03 / CONNECTION</span><h3>和朋友再撞一次</h3><p>生成专属报告，看看你们如何读懂彼此。</p></article></div>
-    <p class="footnote">娱乐向性格互动 · 不构成任何心理诊断</p>
+    <p class="footnote gate-note">娱乐向性格互动 · 不构成任何心理诊断</p>
   </section>
 
   <!-- ============ 第 1 层：星座 ============ -->
@@ -72,8 +95,8 @@
     <p class="hint">每张卡下面标了生日范围 —— <b>不知道星座就直接看日期</b>。</p>
 
     <div class="seg">
-      <button class="sel" type="button" id="tabStar" onclick="setMode('star')">我按星座选</button>
-      <button type="button" id="tabBirth" onclick="setMode('birth')">我只知道生日</button>
+      <button class="sel" type="button" id="tabStar">我按星座选</button>
+      <button type="button" id="tabBirth">我只知道生日</button>
     </div>
 
     <div id="starPanel">
@@ -216,6 +239,11 @@
     </div>
 
     <div class="acts" id="acts"></div>
+    <button class="ask-entry" id="askOpen" type="button">
+      <span class="ask-entry-ic" aria-hidden="true">✎</span>
+      <span class="ask-entry-body"><b>我想自己说一句</b><s>写你自己的话，让 TA 真的回应 · 每天 3 句免费</s></span>
+      <span class="ask-entry-go" aria-hidden="true">→</span>
+    </button>
     <p class="goal" id="goalTip">别按你想的选 —— 按 <b>它会怎么读</b>来选。</p>
     <div id="reactSlot"></div>
   </section>
@@ -333,9 +361,42 @@
 
 <div id="toast" role="status" aria-live="polite"></div>
 
+<!-- ============ 自己说一句 ============ -->
+<dialog id="askDialog" class="ask-dialog" aria-labelledby="askTitle">
+  <div class="ask-head"><h2 id="askTitle">自己说一句</h2><button type="button" id="askClose">关闭</button></div>
+  <p class="ask-sub" id="askSub">写你真正会说出口的那句话。TA 会按自己的三层回应，关系温度也会跟着动。</p>
+
+  <div id="askLoginBox">
+    <p class="ask-hint">每天前 3 句免费。登录后开始，也可以去 <a id="askToCenter" href="plans.html">开通中心</a> 看看权益。</p>
+    <label for="askUser">邮箱或用户名</label>
+    <input id="askUser" autocomplete="username" minlength="3" maxlength="40" spellcheck="false">
+    <label for="askPass">密码</label>
+    <input id="askPass" type="password" autocomplete="current-password" minlength="10" maxlength="128">
+    <div class="ask-row">
+      <button class="btn sm" id="askLogin" type="button">登录</button>
+      <button class="btn sm ghost" id="askRegister" type="button">注册并登录</button>
+    </div>
+    <p class="ask-hint">密码至少 10 位，暂不提供找回，请自行保存。</p>
+  </div>
+
+  <div id="askFormBox" hidden>
+    <div class="ask-quota" id="askQuota"></div>
+    <label for="askText">你会说</label>
+    <textarea id="askText" rows="3" maxlength="200" placeholder="例如：今晚想一起走走，你有空吗？"></textarea>
+    <div class="ask-row">
+      <span class="ask-count" id="askCount">0 / 200</span>
+      <button class="btn sm" id="askSend" type="button">发出去</button>
+    </div>
+    <p class="ask-hint">这句会发送到服务器并用 AI 生成回应，不会出现在分享海报里。</p>
+  </div>
+
+  <p class="ask-error" id="askError" role="alert" hidden></p>
+</dialog>
+
 <script src="js/data.js"></script>
 <script src="js/fx.js"></script>
 <script src="js/poster.js"></script>
 <script src="js/app.js"></script>
+<script src="js/collision.js"></script>
 </body>
 </html>
