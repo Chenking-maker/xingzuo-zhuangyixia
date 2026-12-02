@@ -62,13 +62,13 @@
 <img src="docs/screenshots/plans.jpg" alt="开通中心" width="100%">
 <sub>开通中心：价目、兑换码、订单，默认深色，与首页同一片底色</sub>
 
-<img src="docs/screenshots/mobile.jpg" alt="手机端" width="320" align="right">
-
 ### 移动端
 
-斜切在竖屏会堆叠成两张完整卡片，按钮高度不低于 44px，字号不缩到读不清。右侧是真实 390px 宽度下的渲染结果，不是等比缩放的效果图。
+斜切在竖屏会堆叠成两张完整卡片，按钮高度不低于 44px，字号不缩到读不清。下面是真实 390px 宽度下的渲染结果，不是等比缩放的效果图。
 
-<br clear="right">
+<div align="center">
+<img src="docs/screenshots/mobile.jpg" alt="手机端" width="300">
+</div>
 
 ---
 
