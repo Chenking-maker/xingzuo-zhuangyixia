@@ -52,7 +52,8 @@
   }
 
   async function run(action) {
-    if (state.busy) return;
+    // 静默返回会让用户以为按钮坏了，这里至少给一句提示。
+    if (state.busy) { notice('上一个操作还在进行，请等一秒再点。'); return; }
     state.busy = true; clearErrors(); updateControls();
     try { await action(); } catch (failure) { error(failure.message || '操作失败，请重试。'); }
     finally { state.busy = false; updateControls(); }
@@ -145,19 +146,19 @@
     if (!state.user || !state.config?.paymentReady) return false;
     if (!Number.isInteger(plan.priceFen) || plan.priceFen <= 0) return false;
     if (plan.kind === 'addon') return !!state.sessionId;
-    return plan.source !== 'platform' || !!state.config.platformReady || state.config.sandboxDemo === true;
+    return plan.source !== 'platform' || !!state.config.platformReady;
   }
   // 未登录也允许点卡片：点了就弹登录框，比一个灰色按钮更容易理解。
   function clickable(plan) {
     if (!state.config?.paymentReady) return false;
-    if (plan.source === 'platform' && !state.config.platformReady && state.config.sandboxDemo !== true) return false;
+    if (plan.source === 'platform' && !state.config.platformReady) return false;
     return true;
   }
   function buyLabel(plan) {
     if (!state.config?.paymentReady) return '付款暂未开放';
     if (!state.user) return '登录后开通';
     if (plan.kind === 'addon' && !state.sessionId) return '先选择一份实验';
-    if (plan.source === 'platform' && !state.config.platformReady && state.config.sandboxDemo !== true) return '平台通道待配置';
+    if (plan.source === 'platform' && !state.config.platformReady) return '平台通道待配置';
     return plan.kind === 'addon' ? '购买加购' : '去付款';
   }
 
@@ -255,11 +256,11 @@
     if (!data.order?.id) throw new Error('服务没有返回有效订单，请到「我的订单」查看，不要重复下单。');
     if (data.order.amountFen !== plan.priceFen) throw new Error('服务器订单金额与页面金额不一致，已阻止付款。请刷新后核对。');
     let url;
-    try { url = new URL(data.checkoutUrl); } catch { throw new Error('订单已创建，但支付地址无效，请到「我的订单」查看。'); }
+    try { url = new URL(data.payPath, location.origin); } catch { throw new Error('订单已创建，但支付入口无效，请到「我的订单」查看。'); }
     const label = '支付宝';
-    const alipayHosts = ['openapi.alipay.com', 'openapi-sandbox.dl.alipaydev.com'];
-    if (url.protocol !== 'https:' || !alipayHosts.includes(url.hostname) || url.username || url.password || (url.port && url.port !== '443')) throw new Error(`支付地址不是${label}的官方 HTTPS 网关，已阻止跳转。`);
-    if ((state.config.paymentMode === 'sandbox') !== (url.hostname === 'openapi-sandbox.dl.alipaydev.com')) throw new Error('支付地址与环境不一致，已阻止跳转。');
+    // 支付页必须是本站的中转页：它只对当前账号的待支付订单现场签出支付宝表单，
+    // 外部地址一律拒绝，避免订单被带去别处。
+    if (url.origin !== location.origin || url.pathname !== '/pay/checkout' || url.username || url.password) throw new Error('支付入口不是本站地址，已阻止跳转。');
     state.order = data.order;
     $('checkoutBlock').hidden = false;
     $('checkoutSummary').textContent = `订单 ${data.order.id} · ${plan.name} · 应付 ${money(data.order.amountFen)}${state.config.paymentMode === 'sandbox' ? '（沙箱测试）' : ''}`;
@@ -287,42 +288,159 @@
           notice('已确认到账，权益已开通。可以回到实验室开始或继续练习。');
           showSuccess(`已确认 ${money(target.amountFen)} 付款，权益已开通，可以在实验室里创建实验了。`);
           renderEntitlements();
+          await loadOrders(true); // 强制重绘，把这张卡从「待支付」换成「已支付」
         }
       } catch { /* 网络抖动不打断，下一轮继续。 */ }
     }, 5000);
   }
   function stopPoll() { if (poller) { clearInterval(poller); poller = null; } }
 
-  async function loadOrders() {
+  // 订单卡片的就地反馈：用户点「立即核对」时页面往往滚动在底部，
+  // 顶部提示条看不见，所以结果必须写在按钮旁边，不能只丢给 notice()。
+  const orderNotes = new Map();
+  const ORDER_WINDOW_FALLBACK = 30 * 60000;
+  // 有订单操作在跑时暂停列表重绘，避免轮询把用户正在点的卡片替换掉。
+  let orderActionBusy = false;
+  function orderDeadline(order) {
+    const explicit = stamp(order.expiresAt);
+    if (Number.isFinite(explicit)) return explicit;
+    const created = stamp(order.createdAt);
+    return Number.isFinite(created) ? created + ORDER_WINDOW_FALLBACK : NaN;
+  }
+  function clockText(ms) {
+    const total = Math.max(0, Math.ceil(ms / 1000));
+    return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+  }
+  function paintCountdown(el) {
+    const left = Number(el.dataset.countdown) - Date.now();
+    el.textContent = left > 0 ? ` · 剩余 ${clockText(left)} 自动关闭` : ' · 已到付款时限，正在刷新…';
+    // 到点自己拉一次列表：后端会把超时订单关掉，用户不用手动刷新才知道结果。
+    if (left <= 0 && el.dataset.reload !== '1') {
+      el.dataset.reload = '1';
+      if (state.user) setTimeout(() => { loadOrders(true).catch(() => {}); }, 1500);
+    }
+  }
+  let orderTicker = null;
+  function startOrderTicker() {
+    if (orderTicker) return;
+    orderTicker = setInterval(() => { document.querySelectorAll('[data-countdown]').forEach(paintCountdown); }, 1000);
+  }
+  function orderStatusText(order) {
+    if (order.status === 'paid') return `已支付，权益已开通（${dateTime(order.paidAt)}）`;
+    if (order.status === 'expired') return '未开通 · 超过 30 分钟未付款，已自动关闭，没有扣款';
+    if (order.status === 'cancelled') return '未开通 · 已取消，没有扣款';
+    if (order.status === 'failed') return '未开通 · 下单失败，没有扣款';
+    return '未开通 · 待支付';
+  }
+
+  async function loadOrders(force = false) {
     if (!state.user) return;
     const data = await api('/orders');
     state.orders = Array.isArray(data.orders) ? data.orders : [];
     state.paidCount = state.orders.filter(order => order.status === 'paid').length;
+    // 用户正在核对或取消时不要重绘：5 秒一次的轮询会把卡片整个换掉，
+    // 用户点的那个按钮连同结果提示一起消失，表现出来就是「点了没反应」。
+    if (orderActionBusy && !force) return;
     const container = $('orders'); container.replaceChildren();
     if (!state.orders.length) { container.append(node('p', '暂无订单。', 'help')); return; }
-    state.orders.forEach(order => {
-      const plan = (state.config?.plans || []).find(item => item.id === order.planId);
-      const item = node('article', undefined, 'order-row');
-      const head = node('div', undefined, 'order-head');
-      head.append(node('strong', plan ? plan.name : order.planId), node('span', money(order.amountFen), 'order-amount'));
-      item.append(head, node('p', `${order.id} · 下单 ${dateTime(order.createdAt)}`, 'help'));
-      item.append(node('p', order.status === 'paid' ? `已支付，权益已开通（${dateTime(order.paidAt)}）` : `未开通 · 订单状态 ${order.status === 'pending' ? '待支付' : order.status || '未知'}`, order.status === 'paid' ? 'order-ok' : 'order-pending'));
-      if (order.status === 'pending') {
-        const check = node('button', '我已付款，立即核对');
-        check.type = 'button'; check.dataset.order = order.id;
-        check.addEventListener('click', () => run(async () => {
-          const result = await api(`/orders/${encodeURIComponent(order.id)}/verify`, { method: 'POST', body: {} });
-          notice(result.order?.status === 'paid' ? '支付宝已确认收款，权益已开通。' : `还没有查到付款成功：${verifyText(result.verify, result.order?.status)}`);
-          await refreshMe(); await loadOrders(); renderPlans();
-        }));
-        item.append(check);
+    state.orders.forEach(order => container.append(orderCard(order)));
+    startOrderTicker();
+  }
+
+  function orderCard(order) {
+    const plan = (state.config?.plans || []).find(item => item.id === order.planId);
+    const item = node('article', undefined, 'order-row');
+    const head = node('div', undefined, 'order-head');
+    head.append(node('strong', plan ? plan.name : order.planId), node('span', money(order.amountFen), 'order-amount'));
+    item.append(head, node('p', `${order.id} · 下单 ${dateTime(order.createdAt)}`, 'help'));
+
+    const line = node('p', undefined, order.status === 'paid' ? 'order-ok' : 'order-pending');
+    line.append(document.createTextNode(orderStatusText(order)));
+    if (order.status === 'pending') {
+      const deadline = orderDeadline(order);
+      const countdown = node('span', '', 'order-countdown');
+      if (Number.isFinite(deadline)) { countdown.dataset.countdown = String(deadline); paintCountdown(countdown); }
+      line.append(countdown);
+    }
+    item.append(line);
+
+    // 只给「还能付钱」的订单留操作按钮；已关闭的订单不该再引导用户去付款。
+    if (order.status !== 'pending') return item;
+
+    const actions = node('div', undefined, 'order-actions');
+    const check = node('button', '我已付款，立即核对');
+    check.type = 'button'; check.dataset.order = order.id;
+    const cancel = node('button', '取消订单', 'text-button');
+    cancel.type = 'button'; cancel.dataset.cancel = order.id;
+    const note = node('p', '', 'help order-note');
+    const remembered = orderNotes.get(order.id);
+    if (remembered) { note.textContent = remembered.text; note.className = `help order-note ${remembered.tone || ''}`; }
+
+    check.addEventListener('click', async () => {
+      if (check.disabled) return;
+      orderActionBusy = true;
+      check.disabled = true; cancel.disabled = true; check.textContent = '正在向支付宝核对…';
+      note.textContent = '正在查询这笔订单，通常 1~3 秒。'; note.className = 'help order-note';
+      try {
+        const result = await api(`/orders/${encodeURIComponent(order.id)}/verify`, { method: 'POST', body: {} });
+        const fresh = result.order || {};
+        if (fresh.status === 'paid') {
+          orderNotes.set(order.id, { text: `已确认收款 ${money(fresh.amountFen)}，权益已开通。`, tone: 'order-ok' });
+          notice('支付宝已确认收款，权益已开通。');
+          showSuccess(`已确认 ${money(fresh.amountFen)} 付款，权益已开通，可以在实验室里创建实验了。`);
+        } else if (fresh.status === 'expired') {
+          orderNotes.set(order.id, { text: verifyText(result.verify, fresh.status), tone: '' });
+        } else {
+          orderNotes.set(order.id, { text: `还没有查到付款成功：${verifyText(result.verify, fresh.status)}`, tone: '' });
+        }
+        orderActionBusy = false;
+        await refreshMe(); renderPlans(); await loadOrders(true);
+        return;
+      } catch (failure) {
+        note.textContent = `核对失败：${failure.message || '请稍后重试。'}`;
+        note.className = 'help order-note';
+      } finally {
+        orderActionBusy = false;
+        check.disabled = false; cancel.disabled = false; check.textContent = '我已付款，立即核对';
       }
-      container.append(item);
     });
+
+    cancel.addEventListener('click', async () => {
+      if (cancel.disabled) return;
+      if (!window.confirm('取消这笔订单？取消后这笔单不能再付款，需要重新下单。')) return;
+      orderActionBusy = true;
+      check.disabled = true; cancel.disabled = true; cancel.textContent = '取消中…';
+      try {
+        const result = await api(`/orders/${encodeURIComponent(order.id)}/cancel`, { method: 'POST', body: {} });
+        const fresh = result.order || {};
+        if (fresh.status === 'paid') {
+          notice('这笔订单其实已经付款成功，不能取消，权益已开通。');
+          showSuccess(`已确认 ${money(fresh.amountFen)} 付款，权益已开通。`);
+        } else {
+          orderNotes.delete(order.id);
+          notice('订单已取消，没有扣款。');
+        }
+        orderActionBusy = false;
+        await refreshMe(); renderPlans(); await loadOrders(true);
+        return;
+      } catch (failure) {
+        note.textContent = `取消失败：${failure.message || '请稍后重试。'}`;
+        note.className = 'help order-note';
+      } finally {
+        orderActionBusy = false;
+        check.disabled = false; cancel.disabled = false; cancel.textContent = '取消订单';
+      }
+    });
+
+    actions.append(check, cancel);
+    item.append(actions, note);
+    return item;
   }
 
   function verifyText(code, status) {
     if (status === 'paid') return '已完成';
+    if (status === 'expired') return '这笔订单已超过 30 分钟付款时限，已自动关闭，没有扣款。需要的话重新下单。';
+    if (status === 'cancelled') return '这笔订单已取消，没有扣款。';
     const map = {
       not_configured: '支付通道未配置，暂时无法自动核对。',
       no_response: '支付宝没有返回结果，请稍后再试。',
@@ -474,15 +592,34 @@
 
   $('refreshOrders').addEventListener('click', () => run(async () => { await refreshMe(); await loadOrders(); renderPlans(); notice('已刷新订单与权益。'); }));
   $('verifyNow').addEventListener('click', () => run(async () => {
-    if (!state.order) throw new Error('没有正在核对的订单。');
-    const result = await api(`/orders/${encodeURIComponent(state.order.id)}/verify`, { method: 'POST', body: {} });
-    if (result.order?.status === 'paid') { notice('已确认收款，权益已开通。'); showSuccess(`已确认 ${money(result.order.amountFen)} 付款，权益已开通。`); }
-    else $('checkoutState').textContent = `还没有查到付款成功：${verifyText(result.verify, result.order?.status)}`;
-    await refreshMe(); await loadOrders(); renderPlans();
+    // 刷新过页面后 state.order 会丢，这里退回到列表里最新的待支付订单，
+    // 不让「我已付款」点了没反应。
+    const target = state.order || state.orders.find(order => order.status === 'pending');
+    if (!target) { $('checkoutState').textContent = '没有待核对的订单。付款请先在上方选一张卡下单。'; return; }
+    const button = $('verifyNow');
+    const label = button.textContent;
+    button.disabled = true; button.textContent = '正在向支付宝核对…';
+    $('checkoutState').textContent = '正在查询这笔订单，通常 1~3 秒。';
+    try {
+      const result = await api(`/orders/${encodeURIComponent(target.id)}/verify`, { method: 'POST', body: {} });
+      const fresh = result.order || {};
+      if (fresh.status === 'paid') {
+        notice('已确认收款，权益已开通。');
+        $('checkoutState').textContent = `已确认收款 ${money(fresh.amountFen)}，权益已开通。`;
+        showSuccess(`已确认 ${money(fresh.amountFen)} 付款，权益已开通。`);
+      } else {
+        $('checkoutState').textContent = `还没有查到付款成功：${verifyText(result.verify, fresh.status)}`;
+      }
+      await refreshMe(); await loadOrders(); renderPlans();
+    } catch (failure) {
+      $('checkoutState').textContent = `核对失败：${failure.message || '请稍后重试。'}`;
+    } finally {
+      button.disabled = false; button.textContent = label;
+    }
   }));
   $('cancelCheckout').addEventListener('click', () => { $('checkoutBlock').hidden = true; stopPoll(); });
 
-  window.addEventListener('pagehide', () => { stopPoll(); clearInterval(linkTimer); });
+  window.addEventListener('pagehide', () => { stopPoll(); clearInterval(linkTimer); clearInterval(orderTicker); orderTicker = null; });
 
   const params = new URLSearchParams(location.search);
   state.sessionId = params.get('session') || '';

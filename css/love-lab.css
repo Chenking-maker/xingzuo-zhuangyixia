@@ -99,6 +99,12 @@
 .order-ok{color:var(--accent);font-size:13px;margin:0 0 6px;font-weight:600}
 .order-pending{color:var(--muted);font-size:13px;margin:0 0 6px}
 .order-row button{font-size:14px;min-height:38px}
+/* 订单卡片的就地操作区：核对结果写在按钮下面，不依赖页面顶部的提示条。 */
+.order-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.order-countdown{font-variant-numeric:tabular-nums;color:var(--muted)}
+.order-note{margin:8px 0 0!important;font-size:12.5px;line-height:1.65;min-height:0}
+.order-note.order-ok{color:var(--accent);font-weight:600;margin-top:8px}
+@media(max-width:520px){.order-actions button{flex:1 1 auto}}
 .login-tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);margin-bottom:16px}
 .login-tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:var(--muted);font-weight:650;padding:10px 4px;min-height:40px}
 .login-tabs button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
